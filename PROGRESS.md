@@ -6,7 +6,8 @@ Setiap selesai task, perbarui file ini lalu `git commit` dan `git push` ke GitHu
 ---
 
 ## Current Status
-- **Stage:** MVP v0.1.0 selesai di-scaffold, diimplementasikan, dan diverifikasi lokal di PC Windows.
+- **Stage:** MVP v0.1.0 selesai di-scaffold, diimplementasikan, diverifikasi lokal di PC Windows, dan sudah di-push ke GitHub.
+- **Repository:** https://github.com/nicku-dev/micro_assets
 - **Last updated:** 2026-12-10
 - **Environment:** Python 3.11+ dengan `.venv` lokal (`numpy`, `av`).
 

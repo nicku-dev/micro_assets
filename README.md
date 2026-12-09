@@ -126,8 +126,8 @@ git push
 
 ### Pertama kali buka di MacBook Air
 ```bash
-git clone <URL_REPO_GITHUB_ANDA>
-cd micro_asset
+git clone https://github.com/nicku-dev/micro_assets.git
+cd micro_assets
 python3 -m venv .venv
 ./.venv/bin/python -m pip install --upgrade pip
 ./.venv/bin/python -m pip install -e .
