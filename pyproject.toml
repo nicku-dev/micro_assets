@@ -1,0 +1,20 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "microstock-engine"
+version = "0.1.0"
+description = "Beginner-friendly local Python pipeline for procedural seamless-loop abstract gradient motion videos."
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "numpy>=1.26",
+    "av>=12.0",
+]
+
+[project.scripts]
+microstock-engine = "microstock_engine.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]

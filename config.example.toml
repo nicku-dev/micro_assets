@@ -1,0 +1,53 @@
+# Microstock Engine — Example Configuration
+# Copy this file to `config.toml` and edit values as needed,
+# or pass `--config config.example.toml` (the default).
+#
+# Note: Marketplace technical requirements (resolution, FPS, duration, codec,
+# bitrate) vary by platform and must always be checked manually before upload.
+
+[project]
+# Base filename prefix for generated videos and metadata drafts
+name = "abstract_gradient_loop"
+# Deterministic random seed (same seed + settings = identical animation)
+seed = 42
+# Output root directory (relative to project folder)
+output_dir = "output"
+
+[final]
+# Final MP4 video dimensions (must be positive even integers for H.264 yuv420p)
+width = 1920
+height = 1080
+# Frames per second (common stock values: 24, 25, 30, 60)
+fps = 30
+# Duration in seconds (conservative starter default: 10 seconds)
+duration = 10.0
+# H.264 Constant Rate Factor: lower = higher quality / larger file (16-20 is high quality)
+crf = 18
+# Encoder speed preset: ultrafast, superfast, veryfast, faster, fast, medium, slow
+preset = "medium"
+
+[preview]
+# Fast low-resolution preview profile preserving the exact same motion & loop
+width = 640
+height = 360
+fps = 15
+# Preview duration defaults to the same duration as [final] so you can check the full loop timing
+duration = 10.0
+crf = 24
+preset = "veryfast"
+
+[visual]
+# Palette preset: "aurora", "sunset", "ocean", "ember", "pastel", or "custom"
+palette = "aurora"
+# Motion complexity (1 = calm/minimal, 2 = balanced, 3 = richer waves)
+complexity = 2
+# Subtle organic film grain/dither amount (0.0 to 2.5) to reduce 8-bit gradient banding
+dither_strength = 0.75
+# Optional custom palette (used only when palette = "custom"): 3 to 5 hex colors
+custom_colors = ["#0B132B", "#1C2541", "#3A506B", "#5BC0BE"]
+
+[metadata]
+# Optional custom overrides; leave empty to auto-generate factual drafts from settings
+title = ""
+description = ""
+extra_keywords = []
