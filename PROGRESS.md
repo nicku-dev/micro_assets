@@ -22,6 +22,7 @@ Setiap selesai task, perbarui file ini lalu `git commit` dan `git push` ke GitHu
   - `cli.py` & `__main__.py` — CLI `run`, `preview`, `final`, `metadata`, `validate`, `check-env`.
 - [x] Dokumentasi `README.md` lengkap (setup Windows & macOS, perintah exact, troubleshooting, checklist review manual, workflow Git PC <-> MacBook Air).
 - [x] Verifikasi end-to-end lokal (`check-env` dan `run --duration 2`) di PC Windows.
+- [x] Konfigurasi Antigravity IDE lintas platform: `micro_assets.code-workspace`, `.vscode/launch.json`, dan `.vscode/tasks.json` (disinkronkan ke GitHub lewat `.gitignore`).
 
 ## Next Steps (Siap Dilanjutkan di MacBook Air)
 1. Clone / `git pull --ff-only` repo di MacBook Air dan buat `.venv` macOS (`python3 -m venv .venv && ./.venv/bin/python -m pip install -e .`).

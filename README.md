@@ -41,6 +41,14 @@ python3 -m venv .venv
 
 ---
 
+## Buka & Jalankan di Antigravity IDE (Windows & macOS)
+1. Buka file workspace **`micro_assets.code-workspace`** lewat menu **File → Open Workspace from File...** di Antigravity IDE.
+2. Pilih cara menjalankan yang paling nyaman:
+   - **Run & Debug (`F5` / tab Run and Debug)** lewat `.vscode/launch.json` — tersedia preset *Quick Preview*, *Full Run*, *Full Run (Fast 2s Test)*, *Final MP4*, *Metadata Draft Only*, dan *Check Environment* (otomatis memakai `.venv` Windows maupun macOS; membutuhkan ekstensi Python Debugger/`debugpy`).
+   - **Terminal → Run Task (`Ctrl+Shift+B` di Windows / `Cmd+Shift+B` di macOS)** lewat `.vscode/tasks.json` — langsung menjalankan CLI `.venv` tanpa perlu ekstensi debugger tambahan (default build task: *Quick Preview*).
+
+---
+
 ## Perintah Utama (Copy-Paste Ready)
 
 Salin contoh konfigurasi jika ingin mengubah pengaturan permanen:

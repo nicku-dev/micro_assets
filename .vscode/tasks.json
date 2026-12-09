@@ -1,0 +1,94 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Microstock Engine: Check Environment",
+      "type": "process",
+      "command": "${workspaceFolder}/.venv/bin/microstock-engine",
+      "args": ["check-env"],
+      "windows": {
+        "command": "${workspaceFolder}\\.venv\\Scripts\\microstock-engine.exe"
+      },
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "presentation": {
+        "reveal": "always",
+        "panel": "shared"
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "Microstock Engine: Quick Preview",
+      "type": "process",
+      "command": "${workspaceFolder}/.venv/bin/microstock-engine",
+      "args": ["preview"],
+      "windows": {
+        "command": "${workspaceFolder}\\.venv\\Scripts\\microstock-engine.exe"
+      },
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "group": {
+        "kind": "build",
+        "isDefault": true
+      },
+      "presentation": {
+        "reveal": "always",
+        "panel": "shared"
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "Microstock Engine: Full Run (Preview + Final + Metadata + Validate)",
+      "type": "process",
+      "command": "${workspaceFolder}/.venv/bin/microstock-engine",
+      "args": ["run"],
+      "windows": {
+        "command": "${workspaceFolder}\\.venv\\Scripts\\microstock-engine.exe"
+      },
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "presentation": {
+        "reveal": "always",
+        "panel": "shared"
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "Microstock Engine: Final MP4 + Metadata + Validate",
+      "type": "process",
+      "command": "${workspaceFolder}/.venv/bin/microstock-engine",
+      "args": ["final"],
+      "windows": {
+        "command": "${workspaceFolder}\\.venv\\Scripts\\microstock-engine.exe"
+      },
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "presentation": {
+        "reveal": "always",
+        "panel": "shared"
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "Microstock Engine: Metadata Draft Only",
+      "type": "process",
+      "command": "${workspaceFolder}/.venv/bin/microstock-engine",
+      "args": ["metadata"],
+      "windows": {
+        "command": "${workspaceFolder}\\.venv\\Scripts\\microstock-engine.exe"
+      },
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "presentation": {
+        "reveal": "always",
+        "panel": "shared"
+      },
+      "problemMatcher": []
+    }
+  ]
+}
