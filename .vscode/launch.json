@@ -2,7 +2,50 @@
   "version": "0.2.0",
   "configurations": [
     {
-      "name": "Microstock Engine: Quick Preview",
+      "name": "Microstock Engine: API (FastAPI)",
+      "type": "debugpy",
+      "request": "launch",
+      "module": "uvicorn",
+      "args": [
+        "app.main:app",
+        "--app-dir",
+        "apps/api",
+        "--reload",
+        "--host",
+        "127.0.0.1",
+        "--port",
+        "8000"
+      ],
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal",
+      "justMyCode": true,
+      "env": {
+        "PYTHONPATH": "${workspaceFolder}"
+      },
+      "windows": {
+        "python": "${workspaceFolder}/.venv/Scripts/python.exe"
+      },
+      "osx": {
+        "python": "${workspaceFolder}/.venv/bin/python"
+      },
+      "linux": {
+        "python": "${workspaceFolder}/.venv/bin/python"
+      }
+    },
+    {
+      "name": "Microstock Engine: Dashboard (Next.js)",
+      "type": "node",
+      "request": "launch",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["run", "dev"],
+      "cwd": "${workspaceFolder}/apps/dashboard",
+      "console": "integratedTerminal",
+      "env": {
+        "NEXT_PUBLIC_API_BASE_URL": "http://127.0.0.1:8000"
+      }
+    },
+    {
+      "name": "Legacy CLI: Quick Preview",
       "type": "debugpy",
       "request": "launch",
       "module": "microstock_engine",
@@ -24,7 +67,7 @@
       }
     },
     {
-      "name": "Microstock Engine: Full Run (Preview + Final + Metadata + Validate)",
+      "name": "Legacy CLI: Full Run (Preview + Final + Metadata + Validate)",
       "type": "debugpy",
       "request": "launch",
       "module": "microstock_engine",
@@ -46,7 +89,7 @@
       }
     },
     {
-      "name": "Microstock Engine: Full Run (Fast 2s Test)",
+      "name": "Legacy CLI: Full Run (Fast 2s Test)",
       "type": "debugpy",
       "request": "launch",
       "module": "microstock_engine",
@@ -68,7 +111,7 @@
       }
     },
     {
-      "name": "Microstock Engine: Final MP4 + Metadata + Validate",
+      "name": "Legacy CLI: Final MP4 + Metadata + Validate",
       "type": "debugpy",
       "request": "launch",
       "module": "microstock_engine",
@@ -90,7 +133,7 @@
       }
     },
     {
-      "name": "Microstock Engine: Metadata Draft Only",
+      "name": "Legacy CLI: Metadata Draft Only",
       "type": "debugpy",
       "request": "launch",
       "module": "microstock_engine",
@@ -112,7 +155,7 @@
       }
     },
     {
-      "name": "Microstock Engine: Check Environment",
+      "name": "Legacy CLI: Check Environment",
       "type": "debugpy",
       "request": "launch",
       "module": "microstock_engine",
@@ -132,6 +175,16 @@
       "linux": {
         "python": "${workspaceFolder}/.venv/bin/python"
       }
+    }
+  ],
+  "compounds": [
+    {
+      "name": "Microstock Engine: Full-Stack (API + Dashboard)",
+      "configurations": [
+        "Microstock Engine: API (FastAPI)",
+        "Microstock Engine: Dashboard (Next.js)"
+      ],
+      "stopAll": true
     }
   ]
 }

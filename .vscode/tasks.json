@@ -2,7 +2,85 @@
   "version": "2.0.0",
   "tasks": [
     {
-      "label": "Microstock Engine: Check Environment",
+      "label": "Microstock Engine: Start API (FastAPI)",
+      "type": "process",
+      "command": "${workspaceFolder}/.venv/bin/uvicorn",
+      "args": [
+        "app.main:app",
+        "--app-dir",
+        "apps/api",
+        "--reload",
+        "--host",
+        "127.0.0.1",
+        "--port",
+        "8000"
+      ],
+      "windows": {
+        "command": "${workspaceFolder}\\.venv\\Scripts\\uvicorn.exe"
+      },
+      "options": {
+        "cwd": "${workspaceFolder}",
+        "env": {
+          "PYTHONPATH": "${workspaceFolder}"
+        }
+      },
+      "isBackground": true,
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated"
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "Microstock Engine: Start Dashboard (Next.js)",
+      "type": "shell",
+      "command": "npm run dev",
+      "options": {
+        "cwd": "${workspaceFolder}/apps/dashboard",
+        "env": {
+          "NEXT_PUBLIC_API_BASE_URL": "http://127.0.0.1:8000"
+        }
+      },
+      "isBackground": true,
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated"
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "Microstock Engine: Start Full-Stack (API + Dashboard)",
+      "dependsOn": [
+        "Microstock Engine: Start API (FastAPI)",
+        "Microstock Engine: Start Dashboard (Next.js)"
+      ],
+      "dependsOrder": "parallel",
+      "group": {
+        "kind": "build",
+        "isDefault": true
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "Microstock Engine: Run Backend Tests (pytest)",
+      "type": "process",
+      "command": "${workspaceFolder}/.venv/bin/pytest",
+      "args": ["-v"],
+      "windows": {
+        "command": "${workspaceFolder}\\.venv\\Scripts\\pytest.exe"
+      },
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "group": "test",
+      "presentation": {
+        "reveal": "always",
+        "panel": "shared"
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "Legacy CLI: Check Environment",
       "type": "process",
       "command": "${workspaceFolder}/.venv/bin/microstock-engine",
       "args": ["check-env"],
@@ -19,7 +97,7 @@
       "problemMatcher": []
     },
     {
-      "label": "Microstock Engine: Quick Preview",
+      "label": "Legacy CLI: Quick Preview",
       "type": "process",
       "command": "${workspaceFolder}/.venv/bin/microstock-engine",
       "args": ["preview"],
@@ -29,10 +107,6 @@
       "options": {
         "cwd": "${workspaceFolder}"
       },
-      "group": {
-        "kind": "build",
-        "isDefault": true
-      },
       "presentation": {
         "reveal": "always",
         "panel": "shared"
@@ -40,44 +114,10 @@
       "problemMatcher": []
     },
     {
-      "label": "Microstock Engine: Full Run (Preview + Final + Metadata + Validate)",
+      "label": "Legacy CLI: Full Run (Preview + Final + Metadata + Validate)",
       "type": "process",
       "command": "${workspaceFolder}/.venv/bin/microstock-engine",
       "args": ["run"],
-      "windows": {
-        "command": "${workspaceFolder}\\.venv\\Scripts\\microstock-engine.exe"
-      },
-      "options": {
-        "cwd": "${workspaceFolder}"
-      },
-      "presentation": {
-        "reveal": "always",
-        "panel": "shared"
-      },
-      "problemMatcher": []
-    },
-    {
-      "label": "Microstock Engine: Final MP4 + Metadata + Validate",
-      "type": "process",
-      "command": "${workspaceFolder}/.venv/bin/microstock-engine",
-      "args": ["final"],
-      "windows": {
-        "command": "${workspaceFolder}\\.venv\\Scripts\\microstock-engine.exe"
-      },
-      "options": {
-        "cwd": "${workspaceFolder}"
-      },
-      "presentation": {
-        "reveal": "always",
-        "panel": "shared"
-      },
-      "problemMatcher": []
-    },
-    {
-      "label": "Microstock Engine: Metadata Draft Only",
-      "type": "process",
-      "command": "${workspaceFolder}/.venv/bin/microstock-engine",
-      "args": ["metadata"],
       "windows": {
         "command": "${workspaceFolder}\\.venv\\Scripts\\microstock-engine.exe"
       },
