@@ -70,16 +70,13 @@ def render_with_remotion(
     duration_seconds = float(params.get("duration_seconds", 10.0))
     duration_in_frames = max(1, int(round(duration_seconds * fps)))
 
-    props_payload = {
-        "colors": params.get("colors") or ["#0F172A", "#14B8A6", "#6366F1", "#38BDF8"],
-        "speed": int(params.get("speed", 1)),
-        "seed": int(params.get("seed", 42)),
-        "softness": int(params.get("softness", 68)),
-        "width": width,
-        "height": height,
-        "fps": fps,
-        "durationInFrames": duration_in_frames,
-    }
+    # Forward all template-specific schema params dynamically so any Remotion
+    # composition (AbstractGradient, NeonWireframeWave, future templates) works cleanly.
+    props_payload = dict(params)
+    props_payload["width"] = width
+    props_payload["height"] = height
+    props_payload["fps"] = fps
+    props_payload["durationInFrames"] = duration_in_frames
 
     npx_bin = _resolve_npx()
 
@@ -257,3 +254,72 @@ def render_with_python_procedural(
         on_progress(100.0)
 
     return RenderResult(output_path=out_file, log_path=log_file, engine="python_procedural")
+
+
+def render_remotion_still_preview(
+    *,
+    composition_id: str,
+    output_path: Path,
+    params: dict,
+    frame: int = 0,
+) -> Path:
+    """Render a fast JPEG still preview frame from Remotion using live template params."""
+    out_file = _ensure_within_project(output_path)
+    out_file.parent.mkdir(parents=True, exist_ok=True)
+
+    if not (REMOTION_DIR / "node_modules").exists():
+        raise RuntimeError(
+            "Remotion dependencies are not installed in engines/remotion/."
+        )
+
+    npx_bin = _resolve_npx()
+    fps = int(params.get("fps", 30))
+    duration_seconds = float(params.get("duration_seconds", 10.0))
+    # Cap preview resolution to 854x480 (maintaining aspect ratio & even dims) for fast turnaround
+    req_w = int(params.get("width", 1920))
+    req_h = int(params.get("height", 1080))
+    scale = min(1.0, 854.0 / max(1, req_w))
+    prev_w = max(320, int(round((req_w * scale) / 2)) * 2)
+    prev_h = max(240, int(round((req_h * scale) / 2)) * 2)
+
+    props_payload = dict(params)
+    props_payload["width"] = prev_w
+    props_payload["height"] = prev_h
+    props_payload["fps"] = fps
+    props_payload["durationInFrames"] = max(1, int(round(duration_seconds * fps)))
+
+    with tempfile.NamedTemporaryFile(
+        mode="w", suffix=".json", encoding="utf-8", delete=False, dir=str(out_file.parent)
+    ) as tmp_props:
+        json.dump(props_payload, tmp_props)
+        props_file = Path(tmp_props.name)
+
+    cmd = [
+        npx_bin,
+        "remotion",
+        "still",
+        "src/index.ts",
+        composition_id,
+        str(out_file),
+        f"--frame={max(0, int(frame))}",
+        f"--props={props_file}",
+        "--image-format=jpeg",
+        "--jpeg-quality=85",
+    ]
+    try:
+        proc = subprocess.run(
+            cmd,
+            cwd=str(REMOTION_DIR),
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+            timeout=120,
+        )
+        if proc.returncode != 0 or not out_file.exists() or out_file.stat().st_size == 0:
+            raise RuntimeError(
+                f"Remotion preview render failed (exit {proc.returncode}): {proc.stderr[-400:]}"
+            )
+        return out_file
+    finally:
+        props_file.unlink(missing_ok=True)

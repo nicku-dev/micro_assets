@@ -534,6 +534,69 @@ export interface ExportPackageResponse {
   included_files: string[];
 }
 
+export interface TemplateFieldSchema {
+  key: string;
+  label: string;
+  type:
+    | "text"
+    | "number"
+    | "slider"
+    | "color"
+    | "color_palette"
+    | "select"
+    | "toggle"
+    | "checkbox"
+    | "range"
+    | "seed"
+    | "duration"
+    | "resolution"
+    | "fps";
+  description?: string;
+  default?: unknown;
+  min?: number;
+  max?: number;
+  step?: number;
+  options?: Array<string | number | { label: string; value: string | number }>;
+  required?: boolean;
+  group?: string;
+  advanced?: boolean;
+}
+
+export interface TemplateValidateResponse {
+  valid: boolean;
+  errors: string[];
+  warnings: string[];
+  normalized_config: Record<string, unknown>;
+  estimated_output: {
+    width: number;
+    height: number;
+    fps: number;
+    duration_seconds: number;
+    total_frames: number;
+    codec: string;
+    pixel_format: string;
+    container: string;
+  };
+}
+
+export interface TemplatePresetItem {
+  id: string;
+  template_id: string;
+  name: string;
+  description: string | null;
+  config: Record<string, unknown>;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface TemplatePreviewResponse {
+  template_id: string;
+  composition_id: string;
+  preview_url: string;
+  frame: number;
+  estimated_output: Record<string, unknown>;
+}
+
 export interface BackupInfo {
   filename: string;
   relative_path: string;
@@ -697,10 +760,88 @@ export function createBrief(payload: {
 
 // --- Phase 4: Templates & Production Queue ---
 
-export function fetchTemplates(activeOnly = false): Promise<TemplateItem[]> {
-  return apiFetch<TemplateItem[]>(
-    `/api/templates${activeOnly ? "?active_only=true" : ""}`
-  );
+export function fetchTemplates(params?: {
+  q?: string;
+  category?: string;
+  active_only?: boolean;
+}): Promise<TemplateItem[]> {
+  const search = new URLSearchParams();
+  if (params?.q) search.set("q", params.q);
+  if (params?.category) search.set("category", params.category);
+  if (params?.active_only) search.set("active_only", "true");
+  const qs = search.toString();
+  return apiFetch<TemplateItem[]>(`/api/templates${qs ? `?${qs}` : ""}`);
+}
+
+export function fetchTrustedCompositions(): Promise<{
+  compositions: Record<string, string>;
+}> {
+  return apiFetch("/api/templates/trusted-compositions");
+}
+
+export function registerTemplate(payload: {
+  name: string;
+  slug: string;
+  category: string;
+  engine: "remotion" | "python_procedural";
+  entry_path: string;
+  description?: string;
+  default_params?: Record<string, unknown>;
+  parameter_schema?: Record<string, unknown>;
+}): Promise<TemplateItem> {
+  return apiFetch<TemplateItem>("/api/templates", {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+
+export function validateTemplateConfig(
+  templateId: string,
+  config: Record<string, unknown>
+): Promise<TemplateValidateResponse> {
+  return apiFetch<TemplateValidateResponse>(`/api/templates/${templateId}/validate`, {
+    method: "POST",
+    body: JSON.stringify({ config }),
+  });
+}
+
+export function fetchTemplatePresets(
+  templateId: string
+): Promise<TemplatePresetItem[]> {
+  return apiFetch<TemplatePresetItem[]>(`/api/templates/${templateId}/presets`);
+}
+
+export function saveTemplatePreset(
+  templateId: string,
+  payload: {
+    name: string;
+    description?: string;
+    config: Record<string, unknown>;
+  }
+): Promise<TemplatePresetItem> {
+  return apiFetch<TemplatePresetItem>(`/api/templates/${templateId}/presets`, {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+
+export function deleteTemplatePreset(
+  templateId: string,
+  presetId: string
+): Promise<{ id: string; status: string }> {
+  return apiFetch(`/api/templates/${templateId}/presets/${presetId}`, {
+    method: "DELETE",
+  });
+}
+
+export function generateTemplatePreview(
+  templateId: string,
+  payload: { config: Record<string, unknown>; frame?: number }
+): Promise<TemplatePreviewResponse> {
+  return apiFetch<TemplatePreviewResponse>(`/api/templates/${templateId}/preview`, {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
 }
 
 export function fetchProductionJobs(params?: {
@@ -730,6 +871,7 @@ export function createProductionJob(payload: {
   speed?: number;
   seed?: number;
   softness?: number;
+  template_params?: Record<string, unknown>;
   auto_start?: boolean;
 }): Promise<ProductionJobItem> {
   return apiFetch<ProductionJobItem>("/api/production/jobs", {

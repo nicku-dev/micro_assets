@@ -1,11 +1,13 @@
 """REST API router for Template Library and Production Queue (Phase 4)."""
 
 from datetime import datetime, timezone
+import hashlib
+import json
 from pathlib import Path
 import re
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
-from sqlalchemy import func, select
+from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session
 
 from app.config import PROJECT_ROOT
@@ -24,9 +26,24 @@ from app.schemas.production import (
     ProductionJobListResponse,
     ProductionJobResponse,
     TemplateCreate,
+    TemplatePresetCreate,
+    TemplatePresetItem,
+    TemplatePreviewRequest,
+    TemplatePreviewResponse,
     TemplateResponse,
     TemplateUpdate,
+    TemplateValidateRequest,
+    TemplateValidateResponse,
 )
+from app.services.template_registry import (
+    TRUSTED_REMOTION_COMPOSITIONS,
+    delete_template_preset,
+    ensure_builtin_templates,
+    list_template_presets,
+    save_template_preset,
+    validate_template_config,
+)
+from services.production import render_remotion_still_preview
 from services.worker import trigger_worker_in_background
 from shared.enums import AssetState, JobStatus, RenderEngine
 
@@ -141,15 +158,182 @@ def _job_to_response(db: Session, job: ProductionJob) -> ProductionJobResponse:
 
 @router.get("/templates", response_model=list[TemplateResponse])
 def list_templates(
+    q: str | None = Query(default=None),
+    category: str | None = Query(default=None),
     active_only: bool = Query(default=False),
     db: Session = Depends(get_db),
 ) -> list[TemplateResponse]:
-    _ensure_default_template(db)
+    ensure_builtin_templates(db)
     stmt = select(Template)
     if active_only:
         stmt = stmt.where(Template.is_active.is_(True))
+    if category and category.strip():
+        stmt = stmt.where(Template.category == category.strip())
+    if q and q.strip():
+        pattern = f"%{q.strip()}%"
+        stmt = stmt.where(
+            or_(
+                Template.name.ilike(pattern),
+                Template.slug.ilike(pattern),
+                Template.description.ilike(pattern),
+                Template.entry_path.ilike(pattern),
+            )
+        )
     rows = db.scalars(stmt.order_by(Template.created_at.asc())).all()
     return [_template_to_response(t) for t in rows]
+
+
+@router.get("/templates/trusted-compositions")
+def list_trusted_compositions() -> dict[str, dict[str, str]]:
+    """Return Remotion compositions registered in the trusted project codebase."""
+    return {"compositions": TRUSTED_REMOTION_COMPOSITIONS}
+
+
+@router.get("/templates/{template_id}", response_model=TemplateResponse)
+def get_template_detail(
+    template_id: str, db: Session = Depends(get_db)
+) -> TemplateResponse:
+    ensure_builtin_templates(db)
+    tpl = db.get(Template, template_id)
+    if tpl is None:
+        raise HTTPException(status_code=404, detail="Template not found")
+    return _template_to_response(tpl)
+
+
+@router.get("/templates/{template_id}/schema")
+def get_template_schema(
+    template_id: str, db: Session = Depends(get_db)
+) -> dict:
+    ensure_builtin_templates(db)
+    tpl = db.get(Template, template_id)
+    if tpl is None:
+        raise HTTPException(status_code=404, detail="Template not found")
+    return {
+        "template_id": tpl.id,
+        "slug": tpl.slug,
+        "composition_id": tpl.entry_path,
+        "default_params": dict(tpl.default_params or {}),
+        "parameter_schema": dict(tpl.parameter_schema or {}),
+    }
+
+
+@router.post("/templates/{template_id}/validate", response_model=TemplateValidateResponse)
+def validate_template_configuration_endpoint(
+    template_id: str,
+    payload: TemplateValidateRequest,
+    db: Session = Depends(get_db),
+) -> TemplateValidateResponse:
+    ensure_builtin_templates(db)
+    tpl = db.get(Template, template_id)
+    if tpl is None:
+        raise HTTPException(status_code=404, detail="Template not found")
+    result = validate_template_config(tpl, payload.config)
+    return TemplateValidateResponse(**result)
+
+
+@router.get("/templates/{template_id}/presets", response_model=list[TemplatePresetItem])
+def get_template_presets_endpoint(
+    template_id: str, db: Session = Depends(get_db)
+) -> list[TemplatePresetItem]:
+    tpl = db.get(Template, template_id)
+    if tpl is None:
+        raise HTTPException(status_code=404, detail="Template not found")
+    return [TemplatePresetItem(**p) for p in list_template_presets(db, tpl.id)]
+
+
+@router.post(
+    "/templates/{template_id}/presets",
+    response_model=TemplatePresetItem,
+    status_code=status.HTTP_201_CREATED,
+)
+def save_template_preset_endpoint(
+    template_id: str,
+    payload: TemplatePresetCreate,
+    db: Session = Depends(get_db),
+) -> TemplatePresetItem:
+    tpl = db.get(Template, template_id)
+    if tpl is None:
+        raise HTTPException(status_code=404, detail="Template not found")
+    check = validate_template_config(tpl, payload.config)
+    if not check["valid"]:
+        raise HTTPException(
+            status_code=422,
+            detail="Invalid preset configuration: " + " ".join(check["errors"]),
+        )
+    preset = save_template_preset(
+        db,
+        template=tpl,
+        name=payload.name,
+        description=payload.description,
+        config=check["normalized_config"],
+    )
+    return TemplatePresetItem(**preset)
+
+
+@router.delete("/templates/{template_id}/presets/{preset_id}")
+def delete_template_preset_endpoint(
+    template_id: str, preset_id: str, db: Session = Depends(get_db)
+) -> dict[str, str]:
+    tpl = db.get(Template, template_id)
+    if tpl is None:
+        raise HTTPException(status_code=404, detail="Template not found")
+    deleted = delete_template_preset(db, template=tpl, preset_id=preset_id)
+    if not deleted:
+        raise HTTPException(status_code=404, detail="Preset not found")
+    return {"id": preset_id, "status": "deleted"}
+
+
+@router.post("/templates/{template_id}/preview", response_model=TemplatePreviewResponse)
+def generate_template_preview_endpoint(
+    template_id: str,
+    payload: TemplatePreviewRequest,
+    db: Session = Depends(get_db),
+) -> TemplatePreviewResponse:
+    ensure_builtin_templates(db)
+    tpl = db.get(Template, template_id)
+    if tpl is None:
+        raise HTTPException(status_code=404, detail="Template not found")
+    if tpl.engine != RenderEngine.REMOTION.value:
+        raise HTTPException(
+            status_code=400, detail="Live Remotion preview is only available for Remotion templates."
+        )
+    if tpl.entry_path not in TRUSTED_REMOTION_COMPOSITIONS:
+        raise HTTPException(
+            status_code=400,
+            detail=f"Composition '{tpl.entry_path}' is not registered in the trusted Remotion codebase.",
+        )
+
+    check = validate_template_config(tpl, payload.config)
+    if not check["valid"]:
+        raise HTTPException(
+            status_code=422,
+            detail="Invalid template configuration: " + " ".join(check["errors"]),
+        )
+
+    cfg = check["normalized_config"]
+    digest = hashlib.sha256(
+        json.dumps({"c": cfg, "f": payload.frame}, sort_keys=True).encode("utf-8")
+    ).hexdigest()[:12]
+    preview_filename = f"tpl_preview_{tpl.slug}_{digest}.jpg"
+    preview_path = PROJECT_ROOT / "data" / "thumbnails" / preview_filename
+
+    try:
+        render_remotion_still_preview(
+            composition_id=tpl.entry_path,
+            output_path=preview_path,
+            params=cfg,
+            frame=payload.frame,
+        )
+    except Exception as exc:
+        raise HTTPException(status_code=500, detail=f"Preview render failed: {exc}") from exc
+
+    return TemplatePreviewResponse(
+        template_id=tpl.id,
+        composition_id=tpl.entry_path,
+        preview_url=f"/api/media/thumbnail/{preview_filename}",
+        frame=payload.frame,
+        estimated_output=check["estimated_output"],
+    )
 
 
 @router.post(
@@ -161,6 +345,19 @@ def create_template(
     slug = _slugify(payload.slug)
     if db.scalar(select(Template).where(Template.slug == slug)):
         raise HTTPException(status_code=409, detail=f"Template slug '{slug}' already exists.")
+
+    # Security rule: Remotion templates must reference a trusted composition in codebase
+    if (
+        payload.engine == RenderEngine.REMOTION
+        and payload.entry_path.strip() not in TRUSTED_REMOTION_COMPOSITIONS
+    ):
+        raise HTTPException(
+            status_code=422,
+            detail=(
+                f"Remotion composition '{payload.entry_path.strip()}' is not registered in the "
+                f"trusted codebase. Trusted compositions: {', '.join(sorted(TRUSTED_REMOTION_COMPOSITIONS))}."
+            ),
+        )
 
     tpl = Template(
         name=payload.name.strip(),
@@ -180,7 +377,7 @@ def create_template(
             entity_type="template",
             entity_id=tpl.id,
             action="created",
-            summary=f"Created template '{tpl.name}' ({tpl.engine})",
+            summary=f"Registered template '{tpl.name}' ({tpl.engine}:{tpl.entry_path})",
             actor="creative_director",
         )
     )
@@ -200,6 +397,8 @@ def update_template(
         tpl.description = payload.description.strip() or None
     if payload.default_params is not None:
         tpl.default_params = payload.default_params
+    if payload.parameter_schema is not None:
+        tpl.parameter_schema = payload.parameter_schema
     if payload.is_active is not None:
         tpl.is_active = payload.is_active
     db.commit()
@@ -290,20 +489,33 @@ def create_production_job(
     brief_colors = (
         brief.color_palette if isinstance(brief.color_palette, list) and brief.color_palette else None
     )
-    default_colors = (template.default_params or {}).get(
+    tpl_defaults = dict(template.default_params or {})
+    default_colors = tpl_defaults.get(
         "colors", ["#0F172A", "#14B8A6", "#6366F1", "#38BDF8"]
     )
     render_params = {
-        "width": payload.width or brief.width,
-        "height": payload.height or brief.height,
-        "fps": payload.fps or brief.fps,
-        "duration_seconds": payload.duration_seconds or brief.duration_seconds,
-        "colors": payload.colors or brief_colors or default_colors,
-        "speed": payload.speed,
-        "seed": payload.seed,
-        "softness": payload.softness,
+        **tpl_defaults,
+        **(payload.template_params or {}),
+        "width": payload.width or (payload.template_params or {}).get("width") or brief.width,
+        "height": payload.height or (payload.template_params or {}).get("height") or brief.height,
+        "fps": payload.fps or (payload.template_params or {}).get("fps") or brief.fps,
+        "duration_seconds": (
+            payload.duration_seconds
+            or (payload.template_params or {}).get("duration_seconds")
+            or brief.duration_seconds
+        ),
         "palette": payload.palette or "aurora",
     }
+    if template.entry_path == "AbstractGradient":
+        render_params["colors"] = (
+            payload.colors
+            or (payload.template_params or {}).get("colors")
+            or brief_colors
+            or default_colors
+        )
+        render_params["speed"] = (payload.template_params or {}).get("speed", payload.speed)
+        render_params["seed"] = (payload.template_params or {}).get("seed", payload.seed)
+        render_params["softness"] = (payload.template_params or {}).get("softness", payload.softness)
 
     version = AssetVersion(
         asset_id=asset.id,

@@ -24,7 +24,11 @@ Dokumen ini menjadi catatan sinkronisasi antara **PC Windows** dan **MacBook Air
   - **SQLite Online Backup** (`scripts/backup_db.py`, `/api/system/backup`, `/api/system/backups`, dan panel **Create Backup Now** di `/settings`) dengan `PRAGMA integrity_check`.
   - **Skrip Operasional Windows** (`scripts/setup.ps1`, `scripts/start.ps1`, `scripts/stop.ps1`, `scripts/backup.ps1` — tanpa Docker, tanpa hak admin).
   - **Final Documentation** (`README.md`, `docs/architecture.md`, `docs/database.md`, `docs/user_guide.md`).
-  - **Final Verification:** `pytest -v` (**21/21 passed**), `npm run lint` (**0 errors, 0 warnings**), `tsc --noEmit` (**0 errors**), `npm run build` (**19/19 routes**).
+- [x] **Feature Extension — Dynamic Motion Template Studio & Neon Wireframe Wave:**
+  - Komposisi Remotion baru `NeonWireframeWave` (`engines/remotion/src/compositions/NeonWireframeWave.tsx`) dengan 22 parameter dinamis, loop matematis periodik berbasis seed, dan palet deep navy + neon magenta/violet/cyan (`AbstractGradient` tetap utuh).
+  - Centralized Template Registry (`apps/api/app/services/template_registry.py`), validator schema dinamis, trusted-composition guard, preset storage (di `app_settings` sehingga 17 tabel tetap utuh), dan live Remotion still preview (`POST /api/templates/{id}/preview`).
+  - Reusable `DynamicTemplateForm` + Motion Template Studio UI (`/templates`) lengkap dengan search/filter, Add Template aman, preview frame, Reset Defaults, Save/Load/Delete Presets, dan Submit Render Job langsung ke Production Queue.
+  - **Verifikasi:** `pytest -v` (**23/23 passed**), real Remotion `NeonWireframeWave` still (`16,357 bytes`) & MP4 (`153,799 bytes`) render, `npm run lint` (**0 errors**), `tsc --noEmit` (**0 errors**), `npm run build` (**19/19 routes**).
 
 ## Sync Instructions (PC Windows)
 ```powershell

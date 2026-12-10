@@ -39,13 +39,12 @@ def client_and_factory(tmp_path: Path):
 def test_templates_and_production_job_lifecycle(client_and_factory) -> None:
     client, session_factory = client_and_factory
 
-    # 1. GET /api/templates auto-seeds the default Remotion Abstract Gradient template
+    # 1. GET /api/templates auto-seeds built-in Remotion templates including AbstractGradient
     tpl_res = client.get("/api/templates")
     assert tpl_res.status_code == 200
     templates = tpl_res.json()
-    assert len(templates) == 1
-    tpl = templates[0]
-    assert tpl["slug"] == "abstract-gradient-remotion"
+    assert len(templates) >= 2
+    tpl = next(t for t in templates if t["slug"] == "abstract-gradient-remotion")
     assert tpl["engine"] == "remotion"
 
     # 2. Create Idea -> Creative Brief

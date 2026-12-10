@@ -84,7 +84,7 @@ export function ProductionQueueWorkspace() {
     try {
       const [briefData, tplData, jobData] = await Promise.all([
         fetchBriefs({ page: 1, page_size: 100 }),
-        fetchTemplates(true),
+        fetchTemplates({ active_only: true }),
         fetchProductionJobs({ status: statusFilter || undefined, page: 1, page_size: 30 }),
       ]);
       setBriefs(briefData.items);

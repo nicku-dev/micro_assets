@@ -22,7 +22,49 @@ class TemplateCreate(BaseModel):
 class TemplateUpdate(BaseModel):
     description: str | None = None
     default_params: dict[str, Any] | None = None
+    parameter_schema: dict[str, Any] | None = None
     is_active: bool | None = None
+
+
+class TemplateValidateRequest(BaseModel):
+    config: dict[str, Any] = Field(default_factory=dict)
+
+
+class TemplateValidateResponse(BaseModel):
+    valid: bool
+    errors: list[str]
+    warnings: list[str]
+    normalized_config: dict[str, Any]
+    estimated_output: dict[str, Any]
+
+
+class TemplatePresetCreate(BaseModel):
+    name: str = Field(min_length=2, max_length=120)
+    description: str | None = Field(default=None, max_length=400)
+    config: dict[str, Any] = Field(default_factory=dict)
+
+
+class TemplatePresetItem(BaseModel):
+    id: str
+    template_id: str
+    name: str
+    description: str | None = None
+    config: dict[str, Any]
+    created_at: str
+    updated_at: str
+
+
+class TemplatePreviewRequest(BaseModel):
+    config: dict[str, Any] = Field(default_factory=dict)
+    frame: int = Field(default=0, ge=0, le=3600)
+
+
+class TemplatePreviewResponse(BaseModel):
+    template_id: str
+    composition_id: str
+    preview_url: str
+    frame: int
+    estimated_output: dict[str, Any]
 
 
 class TemplateResponse(BaseModel):
@@ -53,6 +95,7 @@ class ProductionJobCreate(BaseModel):
     seed: int = Field(default=42, ge=0, le=999999)
     softness: int = Field(default=68, ge=20, le=95)
     palette: str | None = None
+    template_params: dict[str, Any] | None = None
     auto_start: bool = True
 
     @field_validator("width", "height")
