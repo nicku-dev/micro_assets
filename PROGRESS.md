@@ -1,31 +1,36 @@
 # Project Progress & Cross-Device Handoff
 
 Dokumen ini menjadi catatan sinkronisasi antara **PC Windows** dan **MacBook Air (macOS)**.
-Setiap selesai task, perbarui file ini lalu `git commit` dan `git push` ke GitHub.
+Setiap selesai task/phase, perbarui file ini lalu `git commit` dan `git push` ke GitHub.
 
 ---
 
 ## Current Status
-- **Stage:** MVP v0.1.0 selesai di-scaffold, diimplementasikan, diverifikasi lokal di PC Windows, dan sudah di-push ke GitHub.
+- **Stage:** **Phase 1 — Foundation** selesai dan terverifikasi di MacBook Air (macOS).
 - **Repository:** https://github.com/nicku-dev/micro_assets
 - **Last updated:** 2026-12-10
-- **Environment:** Python 3.11+ dengan `.venv` lokal (`numpy`, `av`).
+- **Environment:** Python 3.12 (`.venv`), Node.js v25.9.0, npm 11.12.1, FFmpeg/FFprobe 9.0.2, SQLite + Alembic.
 
 ## Completed
-- [x] Salin dan selaraskan `AGENTS.md` (termasuk aturan workflow sync Git lintas perangkat) dan `SPEC.md`.
-- [x] Buat struktur proyek cross-platform (`pyproject.toml`, `.gitignore`, `.gitattributes`, `config.example.toml`).
-- [x] Implementasi package `src/microstock_engine/`:
-  - `config.py` — loader & validator TOML + CLI override + anti-overwrite path helper.
-  - `render.py` — procedural seamless-loop abstract gradient renderer (`numpy` + `av` H.264 `yuv420p` + fixed spatial dithering).
-  - `metadata.py` — generator draft metadata faktual (JSON + Markdown).
-  - `validate.py` — validator MP4 (PyAV / `ffprobe` fallback, label `NOT_CHECKED` bila tool tidak tersedia).
-  - `cli.py` & `__main__.py` — CLI `run`, `preview`, `final`, `metadata`, `validate`, `check-env`.
-- [x] Dokumentasi `README.md` lengkap (setup Windows & macOS, perintah exact, troubleshooting, checklist review manual, workflow Git PC <-> MacBook Air).
-- [x] Verifikasi end-to-end lokal (`check-env` dan `run --duration 2`) di PC Windows.
-- [x] Konfigurasi Antigravity IDE lintas platform: `micro_assets.code-workspace`, `.vscode/launch.json`, dan `.vscode/tasks.json` (disinkronkan ke GitHub lewat `.gitignore`).
+### Legacy MVP v0.1.0 (Preserved)
+- [x] CLI prosedural Python `src/microstock_engine/` (`run`, `preview`, `final`, `metadata`, `validate`, `check-env`) tetap dipertahankan utuh.
+- [x] Konfigurasi Antigravity IDE lintas platform: `micro_assets.code-workspace`, `.vscode/launch.json`, `.vscode/tasks.json`.
 
-## Next Steps (Siap Dilanjutkan di MacBook Air)
-1. Clone / `git pull --ff-only` repo di MacBook Air dan buat `.venv` macOS (`python3 -m venv .venv && ./.venv/bin/python -m pip install -e .`).
-2. Jalankan `./.venv/bin/microstock-engine preview` untuk meninjau visual gradien dan uji variasi `--palette` (`aurora`, `sunset`, `ocean`, `ember`, `pastel`) serta `--seed`.
-3. Jalankan `./.venv/bin/microstock-engine run` (durasi default 10 detik, 1920x1080, 30 fps) lalu lakukan review manual (loop seam di QuickTime/VLC mode repeat, banding, flicker, metadata).
-4. (Opsional) Kembangkan variasi gaya visual/palet tambahan atau preset 4K di `config.toml` sesuai target marketplace yang Anda pilih secara manual.
+### Phase 0 — Environment Inspection
+- [x] Inspeksi read-only Python 3.11/3.12, Node.js, npm, Git, FFmpeg, FFprobe, dan disk space.
+
+### Phase 1 — Foundation
+- [x] Penyelarasan `SPEC.md`, `AGENTS.md`, `.gitignore`, `.env.example`, dan `pyproject.toml` untuk arsitektur full-stack lintas platform.
+- [x] Kerangka direktori monorepo: `apps/dashboard/`, `apps/api/`, `services/*`, `engines/*`, `shared/*`, `data/*`, `templates/*`, `config/`, `scripts/`, `tests/*`, `docs/`.
+- [x] Shared workflow enums & state machine (`shared/enums/workflow.py`).
+- [x] Seluruh 17 model SQLAlchemy dengan UUID PK, foreign keys (`PRAGMA foreign_keys=ON`), indexes, dan timestamps (`apps/api/app/models/`).
+- [x] Konfigurasi Alembic + migrasi awal `8cd171fb0665_initial_schema_17_tables.py` terverifikasi ke SQLite (`data/database/microstock.db`).
+- [x] FastAPI app (`apps/api/app/main.py`) dengan CORS lokal dan endpoint `GET /api/health` (cek status API, SQLite 17 tabel, dan ketersediaan `ffmpeg`/`ffprobe`/`node`/`npm`).
+- [x] Frontend Next.js 16 + TypeScript + Tailwind CSS v4 + `shadcn/ui` (`apps/dashboard/`) dengan typed API client (`src/lib/api.ts`) dan panel live health check (`src/components/health-status-panel.tsx`).
+- [x] Automated tests: `pytest -v` (5/5 passed) & `npm run build` di `apps/dashboard/` lulus tanpa error.
+
+## Next Steps (Phase 2 — Dashboard)
+1. Bangun endpoint agregasi statistik real dari SQLite (`GET /api/dashboard/overview`) dan recent activities (`activity_logs`).
+2. Implementasikan layout SaaS Dashboard dengan sidebar navigasi 11 menu (Overview, Idea Research, Idea Library, Creative Briefs, Templates, Production Queue, Review Center, Asset Library, Marketplace, Analytics, Settings) + dark/light theme toggle.
+3. Implementasikan halaman Overview dengan statistik real (nol angka palsu) serta empty, loading, dan error states.
+4. Di PC Windows setelah `git pull --ff-only`: jalankan `pip install -e ".[dev]"`, `cd apps/api && alembic upgrade head`, dan `cd apps/dashboard && npm install`.

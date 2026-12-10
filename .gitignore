@@ -8,14 +8,44 @@ __pycache__/
 *.py[cod]
 *$py.class
 *.egg-info/
+.pytest_cache/
 dist/
 build/
 
-# Generated media, previews, metadata, and temporary render files
+# Node.js & Next.js
+node_modules/
+.next/
+out/
+npm-debug.log*
+
+# Secrets & local environment
+.env
+.env.local
+.env.*.local
+
+# Generated media, previews, metadata, and temporary render files (legacy CLI + app)
 output/
 *.mp4
 *.mov
 *.gif
+*.webm
+
+# Runtime data (keep directory structure via .gitkeep)
+data/database/*
+!data/database/.gitkeep
+data/assets/**/*
+!data/assets/**/.gitkeep
+!data/assets/source/
+!data/assets/working/
+!data/assets/rendered/
+!data/assets/preview/
+!data/assets/approved/
+data/thumbnails/*
+!data/thumbnails/.gitkeep
+data/exports/*
+!data/exports/.gitkeep
+data/logs/*
+!data/logs/.gitkeep
 
 # OS & editor files
 .DS_Store
