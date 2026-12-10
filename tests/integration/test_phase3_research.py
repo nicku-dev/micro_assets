@@ -136,3 +136,4 @@ def test_full_research_to_brief_workflow(client: TestClient) -> None:
     assert overview["stats"]["total_ideas"] == 1
     assert overview["stats"]["selected_ideas"] == 1
     assert len(overview["recent_activities"]) >= 4
+

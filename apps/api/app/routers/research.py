@@ -561,3 +561,4 @@ def update_brief(
     db.commit()
     db.refresh(brief)
     return _brief_to_response(db, brief)
+

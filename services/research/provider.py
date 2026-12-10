@@ -200,3 +200,4 @@ def get_research_provider(
             model=model or "gpt-4o-mini",
         )
     return LocalHeuristicResearchProvider()
+

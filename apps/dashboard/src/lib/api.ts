@@ -125,6 +125,57 @@ export interface CreativeBriefListResponse {
   page_size: number;
 }
 
+export interface TemplateItem {
+  id: string;
+  name: string;
+  slug: string;
+  category: string;
+  engine: string;
+  entry_path: string;
+  description: string | null;
+  default_params: Record<string, unknown>;
+  parameter_schema: Record<string, unknown>;
+  is_active: boolean;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface ProductionJobItem {
+  id: string;
+  asset_id: string;
+  asset_title: string | null;
+  asset_version_id: string | null;
+  version_number: number | null;
+  rendered_path: string | null;
+  template_id: string | null;
+  template_name: string | null;
+  engine: string;
+  status: string;
+  progress: number;
+  parameters: Record<string, unknown>;
+  retry_count: number;
+  max_retries: number;
+  log_path: string | null;
+  error_message: string | null;
+  started_at: string | null;
+  completed_at: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface ProductionJobListResponse {
+  items: ProductionJobItem[];
+  total: number;
+  page: number;
+  page_size: number;
+}
+
+export interface JobLogResponse {
+  job_id: string;
+  log_path: string | null;
+  content: string;
+}
+
 export const API_BASE_URL =
   process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://127.0.0.1:8000";
 
@@ -276,4 +327,63 @@ export function createBrief(payload: {
     method: "POST",
     body: JSON.stringify(payload),
   });
+}
+
+// --- Phase 4: Templates & Production Queue ---
+
+export function fetchTemplates(activeOnly = false): Promise<TemplateItem[]> {
+  return apiFetch<TemplateItem[]>(
+    `/api/templates${activeOnly ? "?active_only=true" : ""}`
+  );
+}
+
+export function fetchProductionJobs(params?: {
+  status?: string;
+  page?: number;
+  page_size?: number;
+}): Promise<ProductionJobListResponse> {
+  const search = new URLSearchParams();
+  if (params?.status) search.set("status", params.status);
+  if (params?.page) search.set("page", String(params.page));
+  if (params?.page_size) search.set("page_size", String(params.page_size));
+  const qs = search.toString();
+  return apiFetch<ProductionJobListResponse>(
+    `/api/production/jobs${qs ? `?${qs}` : ""}`
+  );
+}
+
+export function createProductionJob(payload: {
+  brief_id: string;
+  template_id: string;
+  engine?: "remotion" | "python_procedural";
+  width?: number;
+  height?: number;
+  fps?: number;
+  duration_seconds?: number;
+  colors?: string[];
+  speed?: number;
+  seed?: number;
+  softness?: number;
+  auto_start?: boolean;
+}): Promise<ProductionJobItem> {
+  return apiFetch<ProductionJobItem>("/api/production/jobs", {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+
+export function cancelProductionJob(jobId: string): Promise<ProductionJobItem> {
+  return apiFetch<ProductionJobItem>(`/api/production/jobs/${jobId}/cancel`, {
+    method: "POST",
+  });
+}
+
+export function retryProductionJob(jobId: string): Promise<ProductionJobItem> {
+  return apiFetch<ProductionJobItem>(`/api/production/jobs/${jobId}/retry`, {
+    method: "POST",
+  });
+}
+
+export function fetchJobLogs(jobId: string): Promise<JobLogResponse> {
+  return apiFetch<JobLogResponse>(`/api/production/jobs/${jobId}/logs`);
 }

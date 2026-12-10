@@ -179,3 +179,4 @@ class CreativeBriefListResponse(BaseModel):
     total: int
     page: int
     page_size: int
+

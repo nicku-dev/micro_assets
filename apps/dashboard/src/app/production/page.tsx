@@ -1,17 +1,17 @@
-import { ModulePlaceholder } from "@/components/module-placeholder";
+import { Suspense } from "react";
+import { ProductionQueueWorkspace } from "@/components/production-queue";
 
 export default function ProductionPage() {
   return (
-    <ModulePlaceholder
-      title="Production Queue"
-      phase="Phase 4"
-      description="Create, monitor, cancel, and retry persistent database-backed render jobs."
-      plannedCapabilities={[
-        "Create production jobs from creative briefs and templates",
-        "Live render progress tracking from Python background worker",
-        "Cancel running jobs, retry failed jobs, and inspect preserved render logs",
-      ]}
-    />
+    <Suspense
+      fallback={
+        <div className="space-y-4">
+          <div className="h-8 w-48 animate-pulse rounded bg-muted" />
+          <div className="h-64 animate-pulse rounded-lg bg-muted" />
+        </div>
+      }
+    >
+      <ProductionQueueWorkspace />
+    </Suspense>
   );
 }
-

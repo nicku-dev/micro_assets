@@ -41,3 +41,4 @@ def test_local_heuristic_generates_structured_non_sales_report() -> None:
     assert "not sales data" in result.competition_observations.lower()
     assert result.disclaimer == RESEARCH_DISCLAIMER
     assert result.researched_at is not None
+

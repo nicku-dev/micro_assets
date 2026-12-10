@@ -6,39 +6,32 @@ Setiap selesai task/phase, perbarui file ini lalu `git commit` dan `git push` ke
 ---
 
 ## Current Status
-- **Stage:** **Phase 3 — Research** selesai dan terverifikasi di MacBook Air (macOS).
+- **Stage:** **Phase 4 — Production** selesai dan terverifikasi penuh (termasuk real Remotion MP4 render) di MacBook Air (macOS).
 - **Repository:** https://github.com/nicku-dev/micro_assets
 - **Last updated:** 2026-12-10
-- **Environment:** Python 3.12 (`.venv`), Node.js v25.9.0, npm 11.12.1, FFmpeg/FFprobe 9.0.2, SQLite + Alembic.
+- **Environment:** Python 3.12 (`.venv`), Node.js v25.9.0, npm 11.12.1, Remotion 4 + Chrome Headless Shell, FFmpeg/FFprobe 9.0.2, SQLite + Alembic.
 
 ## Completed
 ### Legacy MVP v0.1.0 (Preserved)
-- [x] CLI prosedural Python `src/microstock_engine/` (`run`, `preview`, `final`, `metadata`, `validate`, `check-env`) tetap dipertahankan utuh.
+- [x] CLI prosedural Python `src/microstock_engine/` tetap dipertahankan utuh.
 - [x] Konfigurasi Antigravity IDE lintas platform: `micro_assets.code-workspace`, `.vscode/launch.json` (`F5 → Full-Stack`), dan `.vscode/tasks.json`.
 
-### Phase 0 — Environment Inspection
-- [x] Inspeksi read-only Python 3.11/3.12, Node.js, npm, Git, FFmpeg, FFprobe, dan disk space.
+### Phase 0 – Phase 3
+- [x] Phase 0: Environment inspection (read-only).
+- [x] Phase 1: Monorepo structure, 17 SQLite models + Alembic migration, FastAPI `/api/health`, Next.js 16 + Tailwind v4 + `shadcn/ui`.
+- [x] Phase 2: Real SQLite Overview API (`GET /api/dashboard/overview`), SaaS sidebar 11 menu, dark/light theme.
+- [x] Phase 3: Provider-independent AI research adapter, Ideas/Research/Briefs API, dan UI interaktif Idea Research, Idea Library, Creative Briefs.
 
-### Phase 1 — Foundation
-- [x] Monorepo structure, `.gitignore`, `.env.example`, `pyproject.toml`, `SPEC.md`, `AGENTS.md`.
-- [x] 17 model SQLAlchemy + Alembic initial migration (`8cd171fb0665_initial_schema_17_tables.py`).
-- [x] FastAPI app + `GET /api/health` + Next.js 16 + Tailwind v4 + `shadcn/ui`.
+### Phase 4 — Production
+- [x] Proyek Remotion di `engines/remotion/` lengkap dengan template original pertama **Abstract Gradient Motion** (`AbstractGradient.tsx`, seamless loop berbasis harmonik periodik `2*pi*frame/durationInFrames`, tanpa aset pihak ketiga).
+- [x] Safe render runners di `services/production/renderer.py` mendukung **Remotion** (`npx remotion render` dengan parsing progress & log persisten) dan **Python Procedural** (`numpy` + `av` fallback).
+- [x] Persistent DB-backed background worker queue (`services/worker/queue_worker.py`) dengan auto-start non-duplikat, tracking progress, cancel, retry (menciptakan versi baru `v1`, `v2`, ... tanpa menghapus versi lama), dan penyimpanan file di `data/assets/rendered/` + `data/logs/`.
+- [x] REST API (`apps/api/app/routers/production.py`): `/api/templates` (auto-seed default template), `/api/production/jobs` (create, list, cancel, retry, view logs, guard anti-duplikasi job 409).
+- [x] UI interaktif **Template Library** (`/templates`) dan **Production Queue** (`/production`) dengan live auto-polling progress bar, cancel, retry, dan log viewer.
+- [x] Verifikasi: `pytest -v` (12/12 passed), `npm run build` lulus tanpa error, dan smoke test render Remotion nyata menghasilkan MP4 H.264 `yuv420p` valid (`65,981 bytes`).
 
-### Phase 2 — Dashboard
-- [x] Endpoint `GET /api/dashboard/overview` dengan 8 KPI real dari SQLite + `activity_logs`.
-- [x] Layout SaaS Dashboard dengan sidebar 11 menu, mobile drawer, dark/light theme toggle, dan halaman Overview.
-
-### Phase 3 — Research
-- [x] Provider-independent AI research adapter (`services/research/provider.py`) dengan `LocalHeuristicResearchProvider` (default offline tanpa API key) dan `OpenAICompatibleResearchProvider` (opsional via `.env`), selalu menyertakan disclaimer bahwa rekomendasi bukan data penjualan terverifikasi.
-- [x] REST API CRUD (`apps/api/app/routers/research.py`): `/api/ideas`, `/api/research/provider-status`, `/api/research/reports`, `/api/research/manual`, `/api/research/ai-assist`, `/api/briefs` — dengan auto-upsert `keywords`/`idea_keywords`, validasi dimensi genap untuk H.264, dan pencatatan otomatis ke `activity_logs`.
-- [x] UI interaktif penuh:
-  - **Idea Research** (`/research`) — mode Manual Input & AI-Assisted + tombol 1-klik "Save as Idea" + riwayat laporan riset.
-  - **Idea Library** (`/ideas`) — search, filter (status, priority, selection), pagination, toggle Select/Deselect, ubah prioritas, dan shortcut ke Creative Brief.
-  - **Creative Briefs** (`/briefs`) — form lengkap (concept, visual style, color palette dengan swatch, motion type, preset resolusi 1080p/4K/Vertical, FPS, durasi, aspect ratio, loop, format) + daftar brief tersimpan.
-- [x] Verifikasi: `pytest -v` (11/11 passed) dan `npm run build` di `apps/dashboard/` lulus tanpa error.
-
-## Next Steps (Phase 4 — Production)
-1. Setup `engines/remotion/` (Remotion + React) dengan template original pertama **Abstract Gradient Motion** yang seamless loop dan dapat dikonfigurasi parameternya.
-2. Bangun REST API untuk **Templates** (`/api/templates`) dan **Production Jobs** (`/api/production/jobs`: create, list, cancel, retry, view logs) dengan pencegahan duplikasi job dan auto-versioning `asset_versions`.
-3. Bangun Python background worker (`services/worker/`) untuk memproses antrean job berbasis SQLite secara persisten dengan progress tracking dan penyimpanan file di `data/assets/rendered/` + `data/logs/`.
-4. Bangun UI interaktif untuk **Template Library** (`/templates`) dan **Production Queue** (`/production`).
+## Next Steps (Phase 5 — QC & Metadata)
+1. Bangun `services/quality_control/` menggunakan FFprobe & FFmpeg untuk Technical QC (eksistensi, readability, durasi, resolusi, FPS, codec, container, ukuran file, audio stream) serta generasi preview rendah-resolusi (`data/assets/preview/`) & thumbnail (`data/thumbnails/`), dengan pemisahan tegas antara Technical QC dan Visual QC.
+2. Otomatis jalankan Technical QC setelah worker selesai render (transisi `QC -> NEEDS_REVIEW` bila lulus atau `QC -> FAILED` bila gagal) + endpoint manual re-run QC.
+3. Bangun `services/metadata/` dan REST API Metadata Studio (`/api/metadata`) untuk generate & edit draft metadata (title, description, keywords, marketplace-specific metadata Adobe Stock & Pond5), tetap berstatus `draft` sampai direview.
+4. Tambahkan unit & integration tests Phase 5.
