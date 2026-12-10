@@ -170,40 +170,75 @@ export function getSilhouettePolygons(
     }
 
     case "stag_head": {
-      const head = pts([
-        [0.50, 0.84], // chest tip
-        [0.42, 0.74],
-        [0.43, 0.58], // neck left
-        [0.37, 0.49], // cheek left
-        [0.30, 0.44], // ear left tip
-        [0.38, 0.44],
-        [0.43, 0.40], // brow left
-        [0.50, 0.39], // crown
-        [0.57, 0.40], // brow right
-        [0.62, 0.44],
-        [0.70, 0.44], // ear right tip
-        [0.63, 0.49], // cheek right
-        [0.57, 0.58], // neck right
-        [0.58, 0.74],
+      // Sculpted noble stag head + tapered muzzle + broad chest/shoulders (symmetric around x=0.5)
+      const headAndChest = pts([
+        [0.50, 0.90], // chest center base
+        [0.37, 0.85], // lower left chest
+        [0.27, 0.77], // left shoulder outer
+        [0.32, 0.67], // upper shoulder
+        [0.40, 0.61], // neck base left
+        [0.42, 0.53], // lower cheek/jaw left
+        [0.44, 0.56], // jaw corner
+        [0.46, 0.60], // muzzle side left
+        [0.50, 0.62], // nose tip
+        [0.54, 0.60], // muzzle side right
+        [0.56, 0.56], // jaw corner right
+        [0.58, 0.53], // lower cheek right
+        [0.60, 0.61], // neck base right
+        [0.68, 0.67], // upper shoulder right
+        [0.73, 0.77], // right shoulder outer
+        [0.63, 0.85], // lower right chest
       ]);
+      // Upper skull & face (merged cleanly with neck/muzzle)
+      const faceMask = pts([
+        [0.50, 0.39], // crown center
+        [0.43, 0.41], // brow left
+        [0.41, 0.47], // eye/cheek left
+        [0.44, 0.54], // snout left
+        [0.47, 0.60], // nose left
+        [0.50, 0.62], // nose tip
+        [0.53, 0.60], // nose right
+        [0.56, 0.54], // snout right
+        [0.59, 0.47], // eye/cheek right
+        [0.57, 0.41], // brow right
+      ]);
+      // Leaf-shaped ears angled gracefully outward
+      const leftEar = pts([
+        [0.43, 0.43],
+        [0.36, 0.38],
+        [0.29, 0.39],
+        [0.33, 0.45],
+        [0.41, 0.47],
+      ]);
+      const rightEar = mirrorX(leftEar, 0.5);
+
+      // Wide sweeping majestic antlers (4 sharp tines sweeping outward & upward)
       const leftAntler = pts([
-        [0.44, 0.41],
-        [0.38, 0.33],
-        [0.31, 0.25],
-        [0.24, 0.16],
-        [0.27, 0.14],
-        [0.33, 0.22],
-        [0.34, 0.11],
-        [0.37, 0.11],
-        [0.37, 0.23],
-        [0.42, 0.28],
-        [0.44, 0.18],
-        [0.47, 0.19],
-        [0.45, 0.31],
-        [0.47, 0.40],
+        [0.45, 0.41], // pedicle base inner
+        [0.39, 0.36],
+        [0.34, 0.32],
+        [0.35, 0.25], // brow tine tip
+        [0.33, 0.26],
+        [0.31, 0.31],
+        [0.24, 0.27], // main beam mid-outer
+        [0.26, 0.17], // mid royal tine tip
+        [0.23, 0.19],
+        [0.21, 0.26],
+        [0.15, 0.22], // outer elbow
+        [0.14, 0.12], // upper inner royal fork
+        [0.19, 0.06], // highest inward-curving crown tip
+        [0.12, 0.11],
+        [0.11, 0.19],
+        [0.06, 0.09], // far outer sweeping tip
+        [0.09, 0.20],
+        [0.13, 0.26],
+        [0.21, 0.31],
+        [0.31, 0.36],
+        [0.41, 0.42], // pedicle base outer
       ]);
       const rightAntler = mirrorX(leftAntler, 0.5);
-      return [head, leftAntler, rightAntler];
+
+      return [headAndChest, faceMask, leftEar, rightEar, leftAntler, rightAntler];
     }
 
     case "christmas_tree": {
@@ -433,6 +468,14 @@ export function buildPlexusMesh(
         const t = s / steps;
         pushUnique({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t });
       }
+    }
+  }
+
+  // 1b. Inject symmetric centerline guide points for crisp facial/chest facets
+  for (let y = 0.40; y <= 0.88; y += spacing * 0.9) {
+    const centerPt = { x: 0.5, y };
+    if (pointInAnyPolygon(centerPt, polygons)) {
+      pushUnique(centerPt);
     }
   }
 
