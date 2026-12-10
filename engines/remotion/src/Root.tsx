@@ -10,6 +10,11 @@ import {
   defaultNeonWireframeWaveProps,
   type NeonWireframeWaveProps,
 } from "./compositions/NeonWireframeWave";
+import {
+  PlexusSilhouette,
+  defaultPlexusSilhouetteProps,
+  type PlexusSilhouetteProps,
+} from "./compositions/PlexusSilhouette";
 
 function resolveMetadata(props: Record<string, unknown>) {
   const width =
@@ -49,6 +54,18 @@ export const RemotionRoot: React.FC = () => {
         defaultProps={defaultNeonWireframeWaveProps as unknown as Record<string, unknown>}
         calculateMetadata={({ props }) =>
           resolveMetadata(props as unknown as Partial<NeonWireframeWaveProps> as Record<string, unknown>)
+        }
+      />
+      <Composition
+        id="PlexusSilhouette"
+        component={PlexusSilhouette as unknown as React.FC<Record<string, unknown>>}
+        durationInFrames={300}
+        fps={30}
+        width={1920}
+        height={1080}
+        defaultProps={defaultPlexusSilhouetteProps as unknown as Record<string, unknown>}
+        calculateMetadata={({ props }) =>
+          resolveMetadata(props as unknown as Partial<PlexusSilhouetteProps> as Record<string, unknown>)
         }
       />
     </>

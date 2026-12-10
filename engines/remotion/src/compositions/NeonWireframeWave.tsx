@@ -303,3 +303,4 @@ export const NeonWireframeWave: React.FC<NeonWireframeWaveProps> = (rawProps) =>
     </AbsoluteFill>
   );
 };
+

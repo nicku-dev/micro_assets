@@ -28,7 +28,8 @@ Dokumen ini menjadi catatan sinkronisasi antara **PC Windows** dan **MacBook Air
   - Komposisi Remotion baru `NeonWireframeWave` (`engines/remotion/src/compositions/NeonWireframeWave.tsx`) dengan 22 parameter dinamis, loop matematis periodik berbasis seed, dan palet deep navy + neon magenta/violet/cyan (`AbstractGradient` tetap utuh).
   - Centralized Template Registry (`apps/api/app/services/template_registry.py`), validator schema dinamis, trusted-composition guard, preset storage (di `app_settings` sehingga 17 tabel tetap utuh), dan live Remotion still preview (`POST /api/templates/{id}/preview`).
   - Reusable `DynamicTemplateForm` + Motion Template Studio UI (`/templates`) lengkap dengan search/filter, Add Template aman, preview frame, Reset Defaults, Save/Load/Delete Presets, dan Submit Render Job langsung ke Production Queue.
-  - **Verifikasi:** `pytest -v` (**23/23 passed**), real Remotion `NeonWireframeWave` still (`16,357 bytes`) & MP4 (`153,799 bytes`) render, `npm run lint` (**0 errors**), `tsc --noEmit` (**0 errors**), `npm run build` (**19/19 routes**).
+  - Komposisi Remotion ketiga **`PlexusSilhouette`** (`plexus-silhouette`, `engines/remotion/src/compositions/PlexusSilhouette.tsx` + `plexusShapes.ts`): triangulasi Delaunay pure TypeScript + 5 siluet original Natal & Tahun Baru (`stag_head`, `leaping_deer`, `christmas_tree`, `snowflake`, `champagne_toast`) + `custom_polygon`, partikel segitiga melayang, loop matematis periodik, dan teks opsional.
+  - **Verifikasi:** `pytest -v` (**23/23 passed**), real Remotion renders (`NeonWireframeWave` & `PlexusSilhouette` dark/light previews + MP4), `npm run lint` (**0 errors**), `tsc --noEmit` (**0 errors**), `npm run build` (**19/19 routes**).
 
 ## Sync Instructions (PC Windows)
 ```powershell

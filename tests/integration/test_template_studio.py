@@ -41,6 +41,12 @@ def test_template_registry_and_neon_wireframe_schema(client: TestClient) -> None
     slugs = {t["slug"] for t in templates}
     assert "abstract-gradient-remotion" in slugs
     assert "neon-wireframe-wave" in slugs
+    assert "plexus-silhouette" in slugs
+
+    plexus = next(t for t in templates if t["slug"] == "plexus-silhouette")
+    assert plexus["entry_path"] == "PlexusSilhouette"
+    assert plexus["default_params"]["silhouette"] == "stag_head"
+    assert plexus["default_params"]["loopMode"] is True
 
     neon = next(t for t in templates if t["slug"] == "neon-wireframe-wave")
     assert neon["entry_path"] == "NeonWireframeWave"
@@ -180,3 +186,4 @@ def test_dynamic_validation_presets_and_queue_integration(client: TestClient) ->
     del_res = client.delete(f"/api/templates/{neon['id']}/presets/{preset['id']}")
     assert del_res.status_code == 200
     assert client.get(f"/api/templates/{neon['id']}/presets").json() == []
+
