@@ -322,6 +322,182 @@ export interface ReviewActionResponse {
   approved_path: string | null;
 }
 
+// --- Phase 7: Marketplace Operations & Performance Types ---
+
+export type MarketplaceCode = "ADOBE_STOCK" | "POND5";
+export type RejectionCategory =
+  | "TECHNICAL_QUALITY"
+  | "VISUAL_QUALITY"
+  | "COPYRIGHT_OR_RELEASE"
+  | "METADATA_OR_KEYWORDS"
+  | "COMMERCIAL_OR_CONTENT_POLICY"
+  | "OTHER";
+
+export interface ApprovedVersionOption {
+  asset_id: string;
+  asset_title: string;
+  asset_category: string;
+  version_id: string;
+  version_number: number;
+  state: string;
+  thumbnail_url: string | null;
+  existing_marketplaces: string[];
+}
+
+export interface SubmissionItem {
+  id: string;
+  asset_id: string | null;
+  asset_title: string;
+  asset_category: string;
+  asset_version_id: string;
+  version_number: number;
+  version_state: string;
+  thumbnail_url: string | null;
+  preview_url: string | null;
+  marketplace: string;
+  submission_status: string;
+  marketplace_item_id: string | null;
+  submission_date: string | null;
+  review_date: string | null;
+  acceptance_date: string | null;
+  decision_at: string | null;
+  rejection_reason: string | null;
+  rejection_category: string | null;
+  notes: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface SubmissionListResponse {
+  items: SubmissionItem[];
+  total: number;
+  page: number;
+  page_size: number;
+}
+
+export interface PerformanceRecordItem {
+  id: string;
+  submission_id: string | null;
+  asset_id: string | null;
+  asset_title: string;
+  asset_version_id: string | null;
+  version_number: number | null;
+  marketplace: string;
+  reporting_period: string;
+  downloads: number;
+  revenue: string;
+  currency: string;
+  source: string;
+  notes: string | null;
+  recorded_at: string;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface PerformanceListResponse {
+  items: PerformanceRecordItem[];
+  total: number;
+  data_source: string;
+  data_disclaimer: string;
+}
+
+export interface SubmissionHistoryEvent {
+  id: string;
+  action: string;
+  summary: string;
+  actor: string;
+  created_at: string;
+}
+
+export interface SubmissionDetailResponse {
+  submission: SubmissionItem;
+  approval_reviewer: string | null;
+  approval_date: string | null;
+  approval_notes: string | null;
+  status_history: SubmissionHistoryEvent[];
+  performance_history: PerformanceRecordItem[];
+  data_source: string;
+  data_disclaimer: string;
+}
+
+export interface PeriodTrendPoint {
+  reporting_period: string;
+  downloads: number;
+  revenue_by_currency: Record<string, string>;
+}
+
+export interface TopAssetPerformance {
+  asset_id: string;
+  asset_title: string;
+  asset_category: string;
+  downloads: number;
+  revenue_by_currency: Record<string, string>;
+}
+
+export interface MarketplaceAnalyticsOverview {
+  total_submissions: number;
+  ready_submissions: number;
+  submitted_submissions: number;
+  in_review_submissions: number;
+  accepted_submissions: number;
+  rejected_submissions: number;
+  withdrawn_submissions: number;
+  acceptance_rate_percent: number | null;
+  rejection_rate_percent: number | null;
+  total_downloads: number;
+  revenue_by_currency: Record<string, string>;
+  trends_by_period: PeriodTrendPoint[];
+  top_assets: TopAssetPerformance[];
+  data_source: string;
+  data_disclaimer: string;
+}
+
+export interface MarketplaceComparisonItem {
+  marketplace: string;
+  total_submissions: number;
+  in_review_submissions: number;
+  accepted_submissions: number;
+  rejected_submissions: number;
+  acceptance_rate_percent: number | null;
+  rejection_rate_percent: number | null;
+  total_downloads: number;
+  revenue_by_currency: Record<string, string>;
+}
+
+export interface MarketplaceComparisonResponse {
+  items: MarketplaceComparisonItem[];
+  data_source: string;
+  data_disclaimer: string;
+}
+
+export interface CategoryPerformanceItem {
+  category: string;
+  submissions: number;
+  accepted_submissions: number;
+  downloads: number;
+  revenue_by_currency: Record<string, string>;
+}
+
+export interface CategoryPerformanceResponse {
+  items: CategoryPerformanceItem[];
+  data_source: string;
+  data_disclaimer: string;
+}
+
+export interface RejectionCategoryCount {
+  category: string;
+  count: number;
+  percentage: number;
+}
+
+export interface RejectionAnalyticsResponse {
+  total_rejections: number;
+  by_category: RejectionCategoryCount[];
+  by_marketplace: Record<string, number>;
+  data_source: string;
+  data_disclaimer: string;
+}
+
 export const API_BASE_URL =
   process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://127.0.0.1:8000";
 
@@ -637,4 +813,168 @@ export function markVersionReadyToUpload(
   return apiFetch(`/api/reviews/versions/${versionId}/ready-to-upload`, {
     method: "POST",
   });
+}
+
+// --- Phase 7: Marketplace Operations APIs ---
+
+export function fetchApprovedVersions(): Promise<ApprovedVersionOption[]> {
+  return apiFetch<ApprovedVersionOption[]>("/api/marketplace/approved-versions");
+}
+
+export function fetchMarketplaceSubmissions(params?: {
+  q?: string;
+  marketplace?: string;
+  status?: string;
+  sort?: string;
+  page?: number;
+  page_size?: number;
+}): Promise<SubmissionListResponse> {
+  const search = new URLSearchParams();
+  if (params?.q) search.set("q", params.q);
+  if (params?.marketplace) search.set("marketplace", params.marketplace);
+  if (params?.status) search.set("status", params.status);
+  if (params?.sort) search.set("sort", params.sort);
+  if (params?.page) search.set("page", String(params.page));
+  if (params?.page_size) search.set("page_size", String(params.page_size));
+  const qs = search.toString();
+  return apiFetch<SubmissionListResponse>(
+    `/api/marketplace/submissions${qs ? `?${qs}` : ""}`
+  );
+}
+
+export function createMarketplaceSubmission(payload: {
+  asset_version_id: string;
+  marketplace: MarketplaceCode;
+  marketplace_item_id?: string;
+  notes?: string;
+}): Promise<SubmissionItem> {
+  return apiFetch<SubmissionItem>("/api/marketplace/submissions", {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+
+export function fetchSubmissionDetail(
+  submissionId: string
+): Promise<SubmissionDetailResponse> {
+  return apiFetch<SubmissionDetailResponse>(
+    `/api/marketplace/submissions/${submissionId}`
+  );
+}
+
+export function updateMarketplaceSubmission(
+  submissionId: string,
+  payload: Partial<{
+    submission_status: string;
+    marketplace_item_id: string;
+    rejection_category: RejectionCategory;
+    notes: string;
+  }>
+): Promise<SubmissionItem> {
+  return apiFetch<SubmissionItem>(`/api/marketplace/submissions/${submissionId}`, {
+    method: "PATCH",
+    body: JSON.stringify(payload),
+  });
+}
+
+export function submitMarketplaceSubmission(
+  submissionId: string,
+  payload: { marketplace_item_id?: string; notes?: string }
+): Promise<SubmissionItem> {
+  return apiFetch<SubmissionItem>(
+    `/api/marketplace/submissions/${submissionId}/submit`,
+    { method: "POST", body: JSON.stringify(payload) }
+  );
+}
+
+export function acceptMarketplaceSubmission(
+  submissionId: string,
+  payload: { marketplace_item_id?: string; notes?: string }
+): Promise<SubmissionItem> {
+  return apiFetch<SubmissionItem>(
+    `/api/marketplace/submissions/${submissionId}/accept`,
+    { method: "POST", body: JSON.stringify(payload) }
+  );
+}
+
+export function rejectMarketplaceSubmission(
+  submissionId: string,
+  payload: {
+    rejection_reason: string;
+    rejection_category: RejectionCategory;
+    notes?: string;
+  }
+): Promise<SubmissionItem> {
+  return apiFetch<SubmissionItem>(
+    `/api/marketplace/submissions/${submissionId}/reject`,
+    { method: "POST", body: JSON.stringify(payload) }
+  );
+}
+
+export function fetchPerformanceRecords(params?: {
+  marketplace?: string;
+  reporting_period?: string;
+  submission_id?: string;
+}): Promise<PerformanceListResponse> {
+  const search = new URLSearchParams();
+  if (params?.marketplace) search.set("marketplace", params.marketplace);
+  if (params?.reporting_period) search.set("reporting_period", params.reporting_period);
+  if (params?.submission_id) search.set("submission_id", params.submission_id);
+  const qs = search.toString();
+  return apiFetch<PerformanceListResponse>(
+    `/api/marketplace/performance${qs ? `?${qs}` : ""}`
+  );
+}
+
+export function createPerformanceRecord(payload: {
+  submission_id: string;
+  reporting_period: string;
+  downloads: number;
+  revenue: string;
+  currency: string;
+  notes?: string;
+}): Promise<PerformanceRecordItem> {
+  return apiFetch<PerformanceRecordItem>("/api/marketplace/performance", {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+
+export function updatePerformanceRecord(
+  recordId: string,
+  payload: Partial<{
+    downloads: number;
+    revenue: string;
+    currency: string;
+    notes: string;
+  }>
+): Promise<PerformanceRecordItem> {
+  return apiFetch<PerformanceRecordItem>(`/api/marketplace/performance/${recordId}`, {
+    method: "PATCH",
+    body: JSON.stringify(payload),
+  });
+}
+
+export function deletePerformanceRecord(
+  recordId: string
+): Promise<{ id: string; status: string }> {
+  return apiFetch(`/api/marketplace/performance/${recordId}`, {
+    method: "DELETE",
+  });
+}
+
+export function fetchMarketplaceAnalyticsOverview(): Promise<MarketplaceAnalyticsOverview> {
+  return apiFetch<MarketplaceAnalyticsOverview>("/api/marketplace/analytics/overview");
+}
+
+export function fetchMarketplaceComparison(): Promise<MarketplaceComparisonResponse> {
+  return apiFetch<MarketplaceComparisonResponse>("/api/marketplace/analytics/marketplaces");
+}
+
+export function fetchCategoryAnalytics(): Promise<CategoryPerformanceResponse> {
+  return apiFetch<CategoryPerformanceResponse>("/api/marketplace/analytics/categories");
+}
+
+export function fetchRejectionAnalytics(): Promise<RejectionAnalyticsResponse> {
+  return apiFetch<RejectionAnalyticsResponse>("/api/marketplace/analytics/rejections");
 }

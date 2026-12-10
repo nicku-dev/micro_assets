@@ -74,11 +74,34 @@ class MarketplacePlatform(StrEnum):
     OTHER = "other"
 
 
+class MarketplaceCode(StrEnum):
+    ADOBE_STOCK = "ADOBE_STOCK"
+    POND5 = "POND5"
+
+
 class SubmissionStatus(StrEnum):
     PENDING = "pending"
     SUBMITTED = "submitted"
     ACCEPTED = "accepted"
     REJECTED = "rejected"
+
+
+class MarketplaceSubmissionStatus(StrEnum):
+    READY = "READY"
+    SUBMITTED = "SUBMITTED"
+    IN_REVIEW = "IN_REVIEW"
+    ACCEPTED = "ACCEPTED"
+    REJECTED = "REJECTED"
+    WITHDRAWN = "WITHDRAWN"
+
+
+class RejectionCategory(StrEnum):
+    TECHNICAL_QUALITY = "TECHNICAL_QUALITY"
+    VISUAL_QUALITY = "VISUAL_QUALITY"
+    COPYRIGHT_OR_RELEASE = "COPYRIGHT_OR_RELEASE"
+    METADATA_OR_KEYWORDS = "METADATA_OR_KEYWORDS"
+    COMMERCIAL_OR_CONTENT_POLICY = "COMMERCIAL_OR_CONTENT_POLICY"
+    OTHER = "OTHER"
 
 
 ALLOWED_ASSET_TRANSITIONS: dict[AssetState, set[AssetState]] = {

@@ -8,3 +8,4 @@ export default async function ReviewDetailPage({
   const { versionId } = await params;
   return <ReviewDetailWorkspace versionId={versionId} />;
 }
+

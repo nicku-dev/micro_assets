@@ -12,7 +12,12 @@ import { fetchHealth, type HealthResponse } from "@/lib/api";
 import { MAIN_NAVIGATION, type NavItem } from "@/lib/navigation";
 import { cn } from "@/lib/utils";
 
-const SECTIONS: NavItem["section"][] = ["Workspace", "Production", "Distribution"];
+const SECTIONS: NavItem["section"][] = [
+  "Workspace",
+  "Production",
+  "Marketplace",
+  "System",
+];
 
 export function DashboardShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
@@ -40,7 +45,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
 
   const activeItem =
     MAIN_NAVIGATION.find((item) =>
-      item.href === "/" ? pathname === "/" : pathname.startsWith(item.href)
+      item.exact ? pathname === item.href : pathname.startsWith(item.href)
     ) ?? MAIN_NAVIGATION[0];
 
   const renderNavLinks = (onNavigate?: () => void) => (
@@ -55,10 +60,9 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
             <ul className="space-y-0.5">
               {items.map((item) => {
                 const Icon = item.icon;
-                const isActive =
-                  item.href === "/"
-                    ? pathname === "/"
-                    : pathname.startsWith(item.href);
+                const isActive = item.exact
+                  ? pathname === item.href
+                  : pathname.startsWith(item.href);
                 return (
                   <li key={item.href}>
                     <Link

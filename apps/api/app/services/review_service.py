@@ -377,3 +377,4 @@ def build_media_url(kind: str, rel_path: str | None) -> str | None:
     if not rel_path:
         return None
     return f"/api/media/{kind}/{Path(rel_path).name}"
+

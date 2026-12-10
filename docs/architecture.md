@@ -39,3 +39,23 @@ All Review Center endpoints reuse existing QC (`/api/qc/*`), Metadata Studio (`/
 7. Reject requires a non-empty reason; Request Revision requires a non-empty note.
 8. Rejected versions cannot become `READY_TO_UPLOAD`; only `APPROVED` versions can.
 9. Every decision writes an audit entry to `activity_logs` inside the same database transaction.
+
+## Phase 7 — Marketplace Operations & Performance Tracking APIs
+
+Implemented in `apps/api/app/services/marketplace_service.py` and `apps/api/app/routers/marketplace.py`. All operations are strictly **manual-entry** (no automated uploads, no scraping, no fabricated exchange rates):
+
+| Endpoint | Method | Purpose |
+|---|---|---|
+| `/api/marketplace/approved-versions` | `GET` | List approved asset versions eligible for manual submission |
+| `/api/marketplace/submissions` | `GET`, `POST` | List/filter/paginate submissions; create `READY` submission for `ADOBE_STOCK` or `POND5` |
+| `/api/marketplace/submissions/{id}` | `GET`, `PATCH` | Full submission detail (approval info, audit timeline, performance history); update status (`IN_REVIEW`/`WITHDRAWN`), item ID, notes, or rejection category |
+| `/api/marketplace/submissions/{id}/submit` | `POST` | Transition `READY -> SUBMITTED` with manual upload date & optional item ID |
+| `/api/marketplace/submissions/{id}/accept` | `POST` | Transition `SUBMITTED`/`IN_REVIEW -> ACCEPTED` |
+| `/api/marketplace/submissions/{id}/reject` | `POST` | Transition `SUBMITTED`/`IN_REVIEW -> REJECTED` with mandatory `rejection_reason` & `rejection_category` |
+| `/api/marketplace/performance` | `GET`, `POST` | List/filter manual performance records; log new reporting period (blocks duplicates on POST) |
+| `/api/marketplace/performance/{id}` | `PATCH`, `DELETE` | Explicitly edit or soft-delete (`is_deleted=True`) a performance record with audit trail |
+| `/api/marketplace/analytics/overview` | `GET` | Submission totals, acceptance/rejection rates, downloads, per-currency revenue, period trends, top assets |
+| `/api/marketplace/analytics/marketplaces` | `GET` | Independent Adobe Stock vs Pond5 comparison |
+| `/api/marketplace/analytics/categories` | `GET` | Performance breakdown by asset category |
+| `/api/marketplace/analytics/rejections` | `GET` | Rejection distribution by structured category and marketplace |
+

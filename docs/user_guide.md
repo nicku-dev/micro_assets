@@ -22,6 +22,13 @@
    - Once **Approved**, you can click **Mark Ready to Upload** (`READY_TO_UPLOAD`) to prepare the asset for manual marketplace submission.
    - Inspect **Version History** at the bottom of the Review Detail page to view or download any previous version.
 
-## Latest Verification Results (Phase 6)
-- **Backend tests (`pytest -v`)**: **17/17 passed** (Phases 1–6 including all 12 approval business rules, QC blocking, metadata blocking, mandatory reject/revision notes, version non-inheritance, and audit logs).
-- **Frontend checks (`npm run lint`, `tsc --noEmit`, `npm run build`)**: **0 ESLint errors, 0 TypeScript errors**, all routes including `/review` and `/review/[versionId]` built cleanly.
+7. **Marketplace Operations (`/marketplace`, `/marketplace/submissions`, `/marketplace/performance`, `/marketplace/analytics`)**:
+   - **Overview (`/marketplace`)**: Compare Adobe Stock vs Pond5 totals, downloads, and per-currency revenue (manual records only).
+   - **Submissions (`/marketplace/submissions` & `/marketplace/submissions/[submissionId]`)**: Create independent submissions for Adobe Stock and Pond5 from approved asset versions only; transition through `READY -> SUBMITTED -> IN_REVIEW -> ACCEPTED` or `REJECTED` (mandatory reason & category, with editable category that preserves original reason).
+   - **Performance Tracker (`/marketplace/performance`)**: Manually record downloads, revenue, and ISO currency per reporting period (`YYYY-MM`); edit existing periods explicitly or soft-delete with full audit logging.
+   - **Analytics (`/marketplace/analytics` & `/analytics`)**: View period trends, Adobe Stock vs Pond5 comparison, acceptance/rejection rates, top categories, most downloaded assets, and rejection category distribution. Different currencies are always displayed separately.
+
+## Latest Verification Results (Phase 7)
+- **Backend tests (`pytest -v`)**: **19/19 passed** (Phases 1–7 including approved-only submission enforcement, independent Adobe Stock & Pond5 tracking, duplicate prevention, invalid transition blocking, currency separation, historical periods, and analytics).
+- **Frontend checks (`npm run lint`, `tsc --noEmit`, `npm run build`)**: **0 ESLint errors, 0 TypeScript errors**, all 19 routes built cleanly.
+

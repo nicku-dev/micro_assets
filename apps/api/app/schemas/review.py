@@ -133,3 +133,4 @@ class ReviewActionResponse(BaseModel):
     asset_version_id: str
     new_state: str
     approved_path: str | None = None
+

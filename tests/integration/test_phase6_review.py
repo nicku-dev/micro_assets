@@ -338,3 +338,4 @@ def test_reject_and_revision_require_notes_and_block_upload(client_and_factory) 
     )
     assert rev_res.status_code == 200
     assert rev_res.json()["new_state"] == "REVISION_REQUIRED"
+

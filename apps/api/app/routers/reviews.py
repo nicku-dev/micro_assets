@@ -351,3 +351,4 @@ def mark_ready_to_upload_endpoint(
         "asset_version_id": version.id,
         "new_state": version.state,
     }
+

@@ -9,6 +9,7 @@ from app.config import settings
 from app.routers import (
     dashboard_router,
     health_router,
+    marketplace_router,
     production_router,
     qc_metadata_router,
     research_router,
@@ -42,6 +43,7 @@ def create_app() -> FastAPI:
     application.include_router(production_router)
     application.include_router(qc_metadata_router)
     application.include_router(reviews_router)
+    application.include_router(marketplace_router)
 
     @application.get("/")
     def root() -> dict[str, str]:

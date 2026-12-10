@@ -4,7 +4,7 @@ SQLite database stored locally at `data/database/microstock.db` (ignored by Git)
 
 ## Migration History
 - `8cd171fb0665_initial_schema_17_tables.py` — Initial schema creating all 17 core tables.
-- **Phase 6 Note:** No additional Alembic migration was required because `reviews`, `qc_reports`, `metadata`, `asset_versions`, `assets`, and `activity_logs` already included all columns needed for the Review Center & Human Approval Workflow.
+- `bb0c575b4b0a_phase7_marketplace_operations_fields.py` — Additive Phase 7 migration extending `upload_records` (`asset_id`, `marketplace`, `review_date`, `acceptance_date`, `rejection_reason`, `rejection_category`) and `sales_records` (`asset_id`, `marketplace`, `reporting_period`, `is_deleted`) without creating duplicate tables or dropping existing data.
 
 ## Core Entities (17 Tables)
 1. `ideas` — Manual and AI-researched stock motion concepts.
@@ -24,3 +24,4 @@ SQLite database stored locally at `data/database/microstock.db` (ignored by Git)
 15. `sales_records` — Manually entered sales and revenue records (Phase 7).
 16. `activity_logs` — Audit log of all create/update/render/QC/review actions.
 17. `app_settings` — Local application key-value settings.
+
