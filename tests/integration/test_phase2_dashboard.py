@@ -136,3 +136,4 @@ def test_dashboard_overview_real_counts_and_activities(client_and_session) -> No
     }
     assert len(body["recent_activities"]) == 1
     assert body["recent_activities"][0]["summary"] == "Created idea Liquid Neon Waves"
+

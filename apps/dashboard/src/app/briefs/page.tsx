@@ -1,16 +1,17 @@
-import { ModulePlaceholder } from "@/components/module-placeholder";
+import { Suspense } from "react";
+import { CreativeBriefsWorkspace } from "@/components/creative-briefs";
 
 export default function BriefsPage() {
   return (
-    <ModulePlaceholder
-      title="Creative Briefs"
-      phase="Phase 3"
-      description="Configure visual style, color palette, motion parameters, resolution, FPS, and loop specs."
-      plannedCapabilities={[
-        "Concept, visual style, color palette, and motion type configuration",
-        "Technical targets: duration, resolution, FPS, aspect ratio, loop requirement, output format",
-        "Template assignment linked directly to selected ideas",
-      ]}
-    />
+    <Suspense
+      fallback={
+        <div className="space-y-4">
+          <div className="h-8 w-48 animate-pulse rounded bg-muted" />
+          <div className="h-64 animate-pulse rounded-lg bg-muted" />
+        </div>
+      }
+    >
+      <CreativeBriefsWorkspace />
+    </Suspense>
   );
 }

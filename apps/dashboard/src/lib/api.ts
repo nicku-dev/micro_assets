@@ -49,30 +49,231 @@ export interface DashboardOverviewResponse {
   generated_at: string;
 }
 
+export interface IdeaItem {
+  id: string;
+  title: string;
+  category: string;
+  niche: string;
+  description: string | null;
+  visual_references: string[];
+  keywords: string[];
+  research_notes: string | null;
+  status: string;
+  priority: "low" | "medium" | "high";
+  selected: boolean;
+  selection_notes: string | null;
+  brief_count: number;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface IdeaListResponse {
+  items: IdeaItem[];
+  total: number;
+  page: number;
+  page_size: number;
+}
+
+export interface ResearchReportItem {
+  id: string;
+  idea_id: string | null;
+  method: string;
+  provider: string | null;
+  niche_suggestions: string[];
+  motion_concepts: string[];
+  suggested_keywords: string[];
+  competition_observations: string | null;
+  commercial_use_cases: string[];
+  sources: string[];
+  disclaimer: string;
+  researched_at: string | null;
+  created_at: string;
+}
+
+export interface ProviderStatusResponse {
+  provider_name: string;
+  ai_configured: boolean;
+  mode_description: string;
+}
+
+export interface CreativeBriefItem {
+  id: string;
+  idea_id: string;
+  idea_title: string | null;
+  template_id: string | null;
+  title: string;
+  concept: string;
+  visual_style: string;
+  color_palette: string[];
+  motion_type: string;
+  duration_seconds: number;
+  width: number;
+  height: number;
+  fps: number;
+  aspect_ratio: string;
+  loop_required: boolean;
+  output_format: string;
+  extra_params: Record<string, unknown> | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface CreativeBriefListResponse {
+  items: CreativeBriefItem[];
+  total: number;
+  page: number;
+  page_size: number;
+}
+
 export const API_BASE_URL =
   process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://127.0.0.1:8000";
 
-export async function fetchHealth(): Promise<HealthResponse> {
-  const response = await fetch(`${API_BASE_URL}/api/health`, {
+async function apiFetch<T>(path: string, init?: RequestInit): Promise<T> {
+  const response = await fetch(`${API_BASE_URL}${path}`, {
     cache: "no-store",
+    headers: {
+      "Content-Type": "application/json",
+      ...(init?.headers ?? {}),
+    },
+    ...init,
   });
   if (!response.ok) {
-    throw new Error(`Backend health check failed with status ${response.status}`);
+    let detail = `Request failed (HTTP ${response.status})`;
+    try {
+      const errBody = (await response.json()) as { detail?: string | unknown };
+      if (typeof errBody.detail === "string") {
+        detail = errBody.detail;
+      } else if (errBody.detail) {
+        detail = JSON.stringify(errBody.detail);
+      }
+    } catch {
+      // keep default detail
+    }
+    throw new Error(detail);
   }
-  return (await response.json()) as HealthResponse;
+  return (await response.json()) as T;
 }
 
-export async function fetchDashboardOverview(
+export function fetchHealth(): Promise<HealthResponse> {
+  return apiFetch<HealthResponse>("/api/health");
+}
+
+export function fetchDashboardOverview(
   activityLimit = 15
 ): Promise<DashboardOverviewResponse> {
-  const response = await fetch(
-    `${API_BASE_URL}/api/dashboard/overview?activity_limit=${activityLimit}`,
-    { cache: "no-store" }
+  return apiFetch<DashboardOverviewResponse>(
+    `/api/dashboard/overview?activity_limit=${activityLimit}`
   );
-  if (!response.ok) {
-    throw new Error(
-      `Failed to load dashboard overview (HTTP ${response.status})`
-    );
+}
+
+// --- Phase 3: Research, Ideas, Briefs ---
+
+export function fetchProviderStatus(): Promise<ProviderStatusResponse> {
+  return apiFetch<ProviderStatusResponse>("/api/research/provider-status");
+}
+
+export function fetchResearchReports(limit = 20): Promise<ResearchReportItem[]> {
+  return apiFetch<ResearchReportItem[]>(`/api/research/reports?limit=${limit}`);
+}
+
+export function runAIAssistResearch(payload: {
+  topic: string;
+  niche?: string;
+  idea_id?: string;
+  target_marketplaces?: string[];
+  notes?: string;
+}): Promise<ResearchReportItem> {
+  return apiFetch<ResearchReportItem>("/api/research/ai-assist", {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+
+export function fetchIdeas(params?: {
+  q?: string;
+  status?: string;
+  priority?: string;
+  selected?: string;
+  page?: number;
+  page_size?: number;
+}): Promise<IdeaListResponse> {
+  const search = new URLSearchParams();
+  if (params?.q) search.set("q", params.q);
+  if (params?.status) search.set("status", params.status);
+  if (params?.priority) search.set("priority", params.priority);
+  if (params?.selected === "true" || params?.selected === "false") {
+    search.set("selected", params.selected);
   }
-  return (await response.json()) as DashboardOverviewResponse;
+  if (params?.page) search.set("page", String(params.page));
+  if (params?.page_size) search.set("page_size", String(params.page_size));
+  const qs = search.toString();
+  return apiFetch<IdeaListResponse>(`/api/ideas${qs ? `?${qs}` : ""}`);
+}
+
+export function createIdea(payload: {
+  title: string;
+  category: string;
+  niche: string;
+  description?: string;
+  visual_references: string[];
+  keywords: string[];
+  research_notes?: string;
+  priority: "low" | "medium" | "high";
+}): Promise<IdeaItem> {
+  return apiFetch<IdeaItem>("/api/ideas", {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+
+export function updateIdea(
+  ideaId: string,
+  payload: Partial<{
+    status: string;
+    priority: "low" | "medium" | "high";
+    selected: boolean;
+    selection_notes: string;
+    research_notes: string;
+  }>
+): Promise<IdeaItem> {
+  return apiFetch<IdeaItem>(`/api/ideas/${ideaId}`, {
+    method: "PATCH",
+    body: JSON.stringify(payload),
+  });
+}
+
+export function fetchBriefs(params?: {
+  q?: string;
+  idea_id?: string;
+  page?: number;
+  page_size?: number;
+}): Promise<CreativeBriefListResponse> {
+  const search = new URLSearchParams();
+  if (params?.q) search.set("q", params.q);
+  if (params?.idea_id) search.set("idea_id", params.idea_id);
+  if (params?.page) search.set("page", String(params.page));
+  if (params?.page_size) search.set("page_size", String(params.page_size));
+  const qs = search.toString();
+  return apiFetch<CreativeBriefListResponse>(`/api/briefs${qs ? `?${qs}` : ""}`);
+}
+
+export function createBrief(payload: {
+  idea_id: string;
+  title: string;
+  concept: string;
+  visual_style: string;
+  color_palette: string[];
+  motion_type: string;
+  duration_seconds: number;
+  width: number;
+  height: number;
+  fps: number;
+  aspect_ratio: string;
+  loop_required: boolean;
+  output_format: string;
+}): Promise<CreativeBriefItem> {
+  return apiFetch<CreativeBriefItem>("/api/briefs", {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
 }

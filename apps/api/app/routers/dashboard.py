@@ -104,3 +104,4 @@ def get_dashboard_overview(
         ],
         generated_at=datetime.now(timezone.utc),
     )
+

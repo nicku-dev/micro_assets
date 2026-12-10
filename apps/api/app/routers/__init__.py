@@ -1,4 +1,5 @@
 from app.routers.dashboard import router as dashboard_router
 from app.routers.health import router as health_router
+from app.routers.research import router as research_router
 
-__all__ = ["dashboard_router", "health_router"]
+__all__ = ["dashboard_router", "health_router", "research_router"]

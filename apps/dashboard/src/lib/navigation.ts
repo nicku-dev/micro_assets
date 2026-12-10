@@ -33,3 +33,4 @@ export const MAIN_NAVIGATION: NavItem[] = [
   { label: "Analytics", href: "/analytics", icon: BarChart3, section: "Distribution" },
   { label: "Settings", href: "/settings", icon: Settings, section: "Distribution" },
 ];
+

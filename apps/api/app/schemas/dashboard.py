@@ -32,3 +32,4 @@ class DashboardOverviewResponse(BaseModel):
     stats: DashboardStats
     recent_activities: list[ActivityLogItem]
     generated_at: datetime
+

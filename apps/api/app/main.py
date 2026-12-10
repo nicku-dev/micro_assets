@@ -6,7 +6,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.config import settings
-from app.routers import dashboard_router, health_router
+from app.routers import dashboard_router, health_router, research_router
 
 logging.basicConfig(
     level=getattr(logging, settings.log_level.upper(), logging.INFO),
@@ -31,6 +31,7 @@ def create_app() -> FastAPI:
 
     application.include_router(health_router)
     application.include_router(dashboard_router)
+    application.include_router(research_router)
 
     @application.get("/")
     def root() -> dict[str, str]:
