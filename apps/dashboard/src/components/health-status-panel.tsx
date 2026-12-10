@@ -36,7 +36,10 @@ export function HealthStatusPanel() {
   }, []);
 
   useEffect(() => {
-    void loadHealth();
+    const id = window.setTimeout(() => {
+      void loadHealth();
+    }, 0);
+    return () => window.clearTimeout(id);
   }, [loadHealth]);
 
   return (

@@ -67,7 +67,10 @@ export function ResearchWorkspace() {
   }, []);
 
   useEffect(() => {
-    void loadInitial();
+    const id = window.setTimeout(() => {
+      void loadInitial();
+    }, 0);
+    return () => window.clearTimeout(id);
   }, [loadInitial]);
 
   const handleManualSubmit = async (e: React.FormEvent) => {

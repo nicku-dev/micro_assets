@@ -157,3 +157,4 @@ def test_render_triggers_qc_preview_and_metadata_draft(client_and_factory) -> No
     for j in jobs_now:
         if j["log_path"]:
             (PROJECT_ROOT / j["log_path"]).unlink(missing_ok=True)
+

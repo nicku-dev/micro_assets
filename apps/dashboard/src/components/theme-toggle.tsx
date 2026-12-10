@@ -11,12 +11,15 @@ export function ThemeToggle() {
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
-    const stored = window.localStorage.getItem("microstock-theme") as Theme | null;
-    const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
-    const initial: Theme = stored ?? (prefersDark ? "dark" : "light");
-    document.documentElement.classList.toggle("dark", initial === "dark");
-    setTheme(initial);
-    setMounted(true);
+    const id = window.setTimeout(() => {
+      const stored = window.localStorage.getItem("microstock-theme") as Theme | null;
+      const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+      const initial: Theme = stored ?? (prefersDark ? "dark" : "light");
+      document.documentElement.classList.toggle("dark", initial === "dark");
+      setTheme(initial);
+      setMounted(true);
+    }, 0);
+    return () => window.clearTimeout(id);
   }, []);
 
   const toggleTheme = () => {

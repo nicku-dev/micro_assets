@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import { DashboardShell } from "@/components/dashboard-shell";
@@ -27,7 +28,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
-        <DashboardShell>{children}</DashboardShell>
+        <Suspense fallback={<div className="min-h-screen bg-background" />}>
+          <DashboardShell>{children}</DashboardShell>
+        </Suspense>
       </body>
     </html>
   );

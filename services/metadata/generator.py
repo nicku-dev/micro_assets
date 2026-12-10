@@ -134,3 +134,4 @@ def build_metadata_draft(
         marketplace_metadata=marketplace_metadata,
         technical_properties=technical_properties,
     )
+

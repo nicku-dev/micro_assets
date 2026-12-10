@@ -303,3 +303,4 @@ def run_technical_qc(
 
     result.technical_status = "passed" if len(result.errors) == 0 else "failed"
     return result
+

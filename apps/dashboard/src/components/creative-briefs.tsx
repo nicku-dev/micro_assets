@@ -69,7 +69,10 @@ export function CreativeBriefsWorkspace() {
   }, [ideaId, query]);
 
   useEffect(() => {
-    void loadData();
+    const id = window.setTimeout(() => {
+      void loadData();
+    }, 0);
+    return () => window.clearTimeout(id);
   }, [loadData]);
 
   const applyPreset = (w: number, h: number, ratio: string) => {

@@ -180,3 +180,4 @@ def serve_local_media(kind: str, filename: str) -> FileResponse:
 
     media_type = "image/jpeg" if kind == "thumbnail" else "video/mp4"
     return FileResponse(path=str(target), media_type=media_type, filename=filename)
+

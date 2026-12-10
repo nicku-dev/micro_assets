@@ -52,7 +52,10 @@ export function IdeaLibrary() {
   }, [page, priorityFilter, query, selectedFilter, statusFilter]);
 
   useEffect(() => {
-    void loadIdeas();
+    const id = window.setTimeout(() => {
+      void loadIdeas();
+    }, 0);
+    return () => window.clearTimeout(id);
   }, [loadIdeas]);
 
   const handleToggleSelect = async (idea: IdeaItem) => {

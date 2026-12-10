@@ -12,6 +12,7 @@ from app.routers import (
     production_router,
     qc_metadata_router,
     research_router,
+    reviews_router,
 )
 
 logging.basicConfig(
@@ -40,6 +41,7 @@ def create_app() -> FastAPI:
     application.include_router(research_router)
     application.include_router(production_router)
     application.include_router(qc_metadata_router)
+    application.include_router(reviews_router)
 
     @application.get("/")
     def root() -> dict[str, str]:

@@ -176,6 +176,152 @@ export interface JobLogResponse {
   content: string;
 }
 
+export interface QCReportItem {
+  id: string;
+  asset_version_id: string;
+  production_job_id: string | null;
+  technical_status: string;
+  visual_status: string;
+  file_exists: boolean;
+  file_readable: boolean;
+  duration_seconds: number | null;
+  width: number | null;
+  height: number | null;
+  fps: number | null;
+  codec: string | null;
+  container_format: string | null;
+  file_size_bytes: number | null;
+  has_audio_stream: boolean | null;
+  preview_generated: boolean;
+  checks_detail: Record<string, unknown>;
+  warnings: string[];
+  errors: string[];
+  checked_at: string | null;
+  created_at: string;
+}
+
+export interface MetadataItem {
+  id: string;
+  asset_version_id: string;
+  status: string;
+  title: string;
+  description: string | null;
+  keywords: string[];
+  marketplace_metadata: Record<string, Record<string, unknown>>;
+  technical_properties: Record<string, unknown>;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface ReviewQueueItem {
+  asset_id: string;
+  asset_title: string;
+  asset_slug: string;
+  version_id: string;
+  version_number: number;
+  version_state: string;
+  thumbnail_url: string | null;
+  preview_url: string | null;
+  production_date: string;
+  duration_seconds: number | null;
+  width: number | null;
+  height: number | null;
+  fps: number | null;
+  codec: string | null;
+  technical_qc_status: string;
+  visual_qc_status: string;
+  metadata_status: string;
+  latest_review_decision: string | null;
+  latest_review_notes: string | null;
+}
+
+export interface ReviewQueueResponse {
+  items: ReviewQueueItem[];
+  total: number;
+  page: number;
+  page_size: number;
+}
+
+export interface ReviewRecordItem {
+  id: string;
+  asset_version_id: string;
+  qc_report_id: string | null;
+  decision: string;
+  notes: string | null;
+  reviewer: string;
+  reviewed_at: string | null;
+  created_at: string;
+}
+
+export interface VersionHistoryItem {
+  version_id: string;
+  version_number: number;
+  state: string;
+  created_at: string;
+  rendered_path: string | null;
+  rendered_url: string | null;
+  preview_url: string | null;
+  approved_path: string | null;
+  approved_url: string | null;
+  thumbnail_url: string | null;
+  technical_qc_status: string;
+  visual_qc_status: string;
+  metadata_status: string;
+  metadata_updated_at: string | null;
+  reviews: ReviewRecordItem[];
+}
+
+export interface CreativeBriefSummary {
+  id: string;
+  title: string;
+  concept: string;
+  visual_style: string;
+  color_palette: string[];
+  motion_type: string;
+  duration_seconds: number;
+  width: number;
+  height: number;
+  fps: number;
+  aspect_ratio: string;
+  loop_required: boolean;
+  output_format: string;
+}
+
+export interface ReviewDetailResponse {
+  asset_id: string;
+  asset_title: string;
+  asset_slug: string;
+  asset_category: string;
+  asset_state: string;
+  version_id: string;
+  version_number: number;
+  version_state: string;
+  version_created_at: string;
+  render_params: Record<string, unknown>;
+  preview_url: string | null;
+  rendered_url: string | null;
+  approved_url: string | null;
+  thumbnail_url: string | null;
+  rendered_path: string | null;
+  approved_path: string | null;
+  brief: CreativeBriefSummary | null;
+  qc_report: QCReportItem | null;
+  metadata: MetadataItem | null;
+  metadata_validation_issues: string[];
+  can_approve: boolean;
+  approval_block_reasons: string[];
+  reviews: ReviewRecordItem[];
+  version_history: VersionHistoryItem[];
+}
+
+export interface ReviewActionResponse {
+  review: ReviewRecordItem;
+  asset_id: string;
+  asset_version_id: string;
+  new_state: string;
+  approved_path: string | null;
+}
+
 export const API_BASE_URL =
   process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://127.0.0.1:8000";
 
@@ -386,4 +532,109 @@ export function retryProductionJob(jobId: string): Promise<ProductionJobItem> {
 
 export function fetchJobLogs(jobId: string): Promise<JobLogResponse> {
   return apiFetch<JobLogResponse>(`/api/production/jobs/${jobId}/logs`);
+}
+
+// --- Phase 5 & 6: QC, Metadata Studio, Review Center ---
+
+export function resolveMediaUrl(relativeUrl: string | null): string | null {
+  if (!relativeUrl) return null;
+  if (relativeUrl.startsWith("http://") || relativeUrl.startsWith("https://")) {
+    return relativeUrl;
+  }
+  return `${API_BASE_URL}${relativeUrl}`;
+}
+
+export function fetchReviewQueue(params?: {
+  q?: string;
+  status?: string;
+  qc_status?: string;
+  sort?: string;
+  page?: number;
+  page_size?: number;
+}): Promise<ReviewQueueResponse> {
+  const search = new URLSearchParams();
+  if (params?.q) search.set("q", params.q);
+  if (params?.status) search.set("status", params.status);
+  if (params?.qc_status) search.set("qc_status", params.qc_status);
+  if (params?.sort) search.set("sort", params.sort);
+  if (params?.page) search.set("page", String(params.page));
+  if (params?.page_size) search.set("page_size", String(params.page_size));
+  const qs = search.toString();
+  return apiFetch<ReviewQueueResponse>(`/api/reviews/queue${qs ? `?${qs}` : ""}`);
+}
+
+export function fetchReviewDetail(versionId: string): Promise<ReviewDetailResponse> {
+  return apiFetch<ReviewDetailResponse>(`/api/reviews/versions/${versionId}`);
+}
+
+export function runVersionQC(versionId: string): Promise<QCReportItem> {
+  return apiFetch<QCReportItem>(`/api/qc/versions/${versionId}/run`, {
+    method: "POST",
+  });
+}
+
+export function updateVersionMetadata(
+  versionId: string,
+  payload: Partial<{
+    title: string;
+    description: string;
+    keywords: string[];
+    marketplace_metadata: Record<string, unknown>;
+    status: "draft" | "reviewed" | "finalized";
+  }>
+): Promise<MetadataItem> {
+  return apiFetch<MetadataItem>(`/api/metadata/versions/${versionId}`, {
+    method: "PATCH",
+    body: JSON.stringify(payload),
+  });
+}
+
+export function approveVersion(
+  versionId: string,
+  payload: {
+    notes?: string;
+    visual_qc_status?: "not_checked" | "passed" | "failed";
+  }
+): Promise<ReviewActionResponse> {
+  return apiFetch<ReviewActionResponse>(`/api/reviews/versions/${versionId}/approve`, {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+
+export function rejectVersion(
+  versionId: string,
+  payload: {
+    reason: string;
+    visual_qc_status?: "not_checked" | "passed" | "failed";
+  }
+): Promise<ReviewActionResponse> {
+  return apiFetch<ReviewActionResponse>(`/api/reviews/versions/${versionId}/reject`, {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+
+export function requestRevision(
+  versionId: string,
+  payload: {
+    notes: string;
+    visual_qc_status?: "not_checked" | "passed" | "failed";
+  }
+): Promise<ReviewActionResponse> {
+  return apiFetch<ReviewActionResponse>(
+    `/api/reviews/versions/${versionId}/request-revision`,
+    {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }
+  );
+}
+
+export function markVersionReadyToUpload(
+  versionId: string
+): Promise<{ asset_id: string; asset_version_id: string; new_state: string }> {
+  return apiFetch(`/api/reviews/versions/${versionId}/ready-to-upload`, {
+    method: "POST",
+  });
 }

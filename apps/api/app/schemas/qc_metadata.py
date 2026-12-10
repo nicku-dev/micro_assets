@@ -51,3 +51,4 @@ class MetadataResponse(BaseModel):
     technical_properties: dict[str, Any]
     created_at: datetime
     updated_at: datetime
+

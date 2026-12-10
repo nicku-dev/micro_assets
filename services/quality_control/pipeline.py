@@ -167,3 +167,4 @@ def execute_qc_and_metadata_for_version(
     db.commit()
     db.refresh(report)
     return report
+

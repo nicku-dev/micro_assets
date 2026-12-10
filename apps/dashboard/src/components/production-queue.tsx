@@ -112,7 +112,10 @@ export function ProductionQueueWorkspace() {
   }, [briefId, statusFilter, templateId]);
 
   useEffect(() => {
-    void loadInitial();
+    const id = window.setTimeout(() => {
+      void loadInitial();
+    }, 0);
+    return () => window.clearTimeout(id);
   }, [loadInitial]);
 
   // Auto-poll every 3s while any job is queued or running
