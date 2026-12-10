@@ -1,4 +1,4 @@
-﻿# Microstock Engine — Local SQLite Online Backup Script (Windows)
+# Microstock Engine — Local SQLite Online Backup Script (Windows)
 
 $ErrorActionPreference = "Stop"
 $ProjectRoot = Split-Path -Parent $PSScriptRoot
@@ -10,3 +10,4 @@ if (-not (Test-Path $PythonExe)) {
 }
 
 & $PythonExe (Join-Path $ProjectRoot "scripts\backup_db.py")
+

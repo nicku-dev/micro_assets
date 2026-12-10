@@ -1,4 +1,4 @@
-﻿# Microstock Engine — Local Windows Setup Script
+# Microstock Engine — Local Windows Setup Script
 # Runs strictly inside the project directory without Administrator privileges or Docker.
 
 $ErrorActionPreference = "Stop"
@@ -57,3 +57,4 @@ Pop-Location
 
 Write-Host ""
 Write-Host "Setup complete! Start Microstock Engine with: .\scripts\start.ps1" -ForegroundColor Green
+

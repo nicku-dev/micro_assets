@@ -80,3 +80,4 @@ def create_database_backup(db: Session = Depends(get_db)) -> BackupInfo:
         created_at=datetime.now(timezone.utc),
         integrity=integrity,
     )
+

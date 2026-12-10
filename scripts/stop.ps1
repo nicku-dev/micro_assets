@@ -1,4 +1,4 @@
-﻿# Microstock Engine — Stop Local API & Dashboard (Windows)
+# Microstock Engine — Stop Local API & Dashboard (Windows)
 # Stops only the PIDs recorded by scripts/start.ps1 in data/logs/*.pid.
 
 $ErrorActionPreference = "SilentlyContinue"
@@ -20,3 +20,4 @@ foreach ($name in @("api", "dashboard")) {
 }
 
 Write-Host "Microstock Engine stopped." -ForegroundColor Green
+

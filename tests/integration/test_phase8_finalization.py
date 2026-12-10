@@ -136,3 +136,4 @@ def test_sqlite_online_backup_integrity(client_and_factory, tmp_path: Path) -> N
     assert dest.exists()
     assert size > 0
     assert integrity.lower() == "ok"
+

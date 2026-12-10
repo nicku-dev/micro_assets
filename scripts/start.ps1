@@ -1,4 +1,4 @@
-﻿# Microstock Engine — Start Local API & Dashboard (Windows)
+# Microstock Engine — Start Local API & Dashboard (Windows)
 # Starts FastAPI (127.0.0.1:8000) and Next.js (localhost:3000) inside project directory.
 
 $ErrorActionPreference = "Stop"
@@ -40,3 +40,4 @@ Write-Host "  Dashboard : http://localhost:3000"
 Write-Host "  API Health: http://127.0.0.1:8000/api/health"
 Write-Host "  API Docs  : http://127.0.0.1:8000/docs"
 Write-Host "  Stop with : .\scripts\stop.ps1"
+
