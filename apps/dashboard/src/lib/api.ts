@@ -498,6 +498,50 @@ export interface RejectionAnalyticsResponse {
   data_disclaimer: string;
 }
 
+export interface AssetLibraryItem {
+  id: string;
+  title: string;
+  slug: string;
+  category: string;
+  state: string;
+  current_version_number: number;
+  version_count: number;
+  latest_version_id: string | null;
+  latest_version_state: string | null;
+  thumbnail_url: string | null;
+  preview_url: string | null;
+  approved_url: string | null;
+  technical_qc_status: string;
+  metadata_status: string;
+  can_export: boolean;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface AssetLibraryResponse {
+  items: AssetLibraryItem[];
+  total: number;
+  page: number;
+  page_size: number;
+}
+
+export interface ExportPackageResponse {
+  asset_id: string;
+  asset_version_id: string;
+  export_path: string;
+  download_url: string;
+  size_bytes: number;
+  included_files: string[];
+}
+
+export interface BackupInfo {
+  filename: string;
+  relative_path: string;
+  size_bytes: number;
+  created_at: string;
+  integrity?: string | null;
+}
+
 export const API_BASE_URL =
   process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://127.0.0.1:8000";
 
@@ -977,4 +1021,37 @@ export function fetchCategoryAnalytics(): Promise<CategoryPerformanceResponse> {
 
 export function fetchRejectionAnalytics(): Promise<RejectionAnalyticsResponse> {
   return apiFetch<RejectionAnalyticsResponse>("/api/marketplace/analytics/rejections");
+}
+
+// --- Phase 8: Asset Library & System Backups ---
+
+export function fetchAssets(params?: {
+  q?: string;
+  state?: string;
+  page?: number;
+  page_size?: number;
+}): Promise<AssetLibraryResponse> {
+  const search = new URLSearchParams();
+  if (params?.q) search.set("q", params.q);
+  if (params?.state) search.set("state", params.state);
+  if (params?.page) search.set("page", String(params.page));
+  if (params?.page_size) search.set("page_size", String(params.page_size));
+  const qs = search.toString();
+  return apiFetch<AssetLibraryResponse>(`/api/assets${qs ? `?${qs}` : ""}`);
+}
+
+export function exportVersionPackage(
+  versionId: string
+): Promise<ExportPackageResponse> {
+  return apiFetch<ExportPackageResponse>(`/api/assets/versions/${versionId}/export`, {
+    method: "POST",
+  });
+}
+
+export function fetchDatabaseBackups(): Promise<BackupInfo[]> {
+  return apiFetch<BackupInfo[]>("/api/system/backups");
+}
+
+export function createDatabaseBackup(): Promise<BackupInfo> {
+  return apiFetch<BackupInfo>("/api/system/backup", { method: "POST" });
 }

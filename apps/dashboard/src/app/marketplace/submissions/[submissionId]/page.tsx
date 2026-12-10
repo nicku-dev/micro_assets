@@ -8,3 +8,4 @@ export default async function MarketplaceSubmissionDetailPage({
   const { submissionId } = await params;
   return <SubmissionDetailWorkspace submissionId={submissionId} />;
 }
+

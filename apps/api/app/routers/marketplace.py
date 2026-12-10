@@ -674,3 +674,4 @@ def get_rejection_analytics(
         by_marketplace=dict(by_mp),
         data_disclaimer=MANUAL_DATA_DISCLAIMER,
     )
+

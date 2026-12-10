@@ -3,3 +3,4 @@ import { MarketplaceAnalyticsWorkspace } from "@/components/marketplace-analytic
 export default function MarketplaceAnalyticsPage() {
   return <MarketplaceAnalyticsWorkspace />;
 }
+

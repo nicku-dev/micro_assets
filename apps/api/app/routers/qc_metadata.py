@@ -24,6 +24,7 @@ MEDIA_DIRS: dict[str, Path] = {
     "preview": PROJECT_ROOT / "data" / "assets" / "preview",
     "approved": PROJECT_ROOT / "data" / "assets" / "approved",
     "thumbnail": PROJECT_ROOT / "data" / "thumbnails",
+    "export": PROJECT_ROOT / "data" / "exports",
 }
 
 
@@ -178,6 +179,11 @@ def serve_local_media(kind: str, filename: str) -> FileResponse:
     if resolved_base not in target.parents or not target.exists() or not target.is_file():
         raise HTTPException(status_code=404, detail="Media file not found")
 
-    media_type = "image/jpeg" if kind == "thumbnail" else "video/mp4"
+    if kind == "thumbnail":
+        media_type = "image/jpeg"
+    elif kind == "export":
+        media_type = "application/zip"
+    else:
+        media_type = "video/mp4"
     return FileResponse(path=str(target), media_type=media_type, filename=filename)
 

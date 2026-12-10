@@ -7,6 +7,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.config import settings
 from app.routers import (
+    assets_router,
     dashboard_router,
     health_router,
     marketplace_router,
@@ -14,6 +15,7 @@ from app.routers import (
     qc_metadata_router,
     research_router,
     reviews_router,
+    system_router,
 )
 
 logging.basicConfig(
@@ -44,6 +46,8 @@ def create_app() -> FastAPI:
     application.include_router(qc_metadata_router)
     application.include_router(reviews_router)
     application.include_router(marketplace_router)
+    application.include_router(assets_router)
+    application.include_router(system_router)
 
     @application.get("/")
     def root() -> dict[str, str]:

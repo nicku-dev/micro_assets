@@ -46,6 +46,8 @@ data/exports/*
 !data/exports/.gitkeep
 data/logs/*
 !data/logs/.gitkeep
+data/backups/*
+!data/backups/.gitkeep
 
 # OS & editor files
 .DS_Store

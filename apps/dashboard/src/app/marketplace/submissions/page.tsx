@@ -3,3 +3,4 @@ import { MarketplaceSubmissionsWorkspace } from "@/components/marketplace-submis
 export default function MarketplaceSubmissionsPage() {
   return <MarketplaceSubmissionsWorkspace />;
 }
+

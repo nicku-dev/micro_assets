@@ -581,3 +581,4 @@ def soft_delete_performance_record(
     db.commit()
     db.refresh(rec)
     return rec
+

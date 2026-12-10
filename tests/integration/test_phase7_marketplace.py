@@ -353,3 +353,4 @@ def test_performance_history_currency_separation_and_analytics(client_and_factor
     ov_after = client.get("/api/marketplace/analytics/overview").json()
     assert ov_after["total_downloads"] == 5
     assert ov_after["revenue_by_currency"] == {"USD": "18.50"}
+

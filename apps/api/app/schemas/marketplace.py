@@ -227,3 +227,4 @@ class RejectionAnalyticsResponse(BaseModel):
     by_marketplace: dict[str, int]
     data_source: str = "manual_entry"
     data_disclaimer: str
+
