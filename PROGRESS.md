@@ -6,7 +6,7 @@ Setiap selesai task/phase, perbarui file ini lalu `git commit` dan `git push` ke
 ---
 
 ## Current Status
-- **Stage:** **Phase 4 — Production** selesai dan terverifikasi penuh (termasuk real Remotion MP4 render) di MacBook Air (macOS).
+- **Stage:** **Phase 5 — QC & Metadata** selesai dan terverifikasi penuh di MacBook Air (macOS).
 - **Repository:** https://github.com/nicku-dev/micro_assets
 - **Last updated:** 2026-12-10
 - **Environment:** Python 3.12 (`.venv`), Node.js v25.9.0, npm 11.12.1, Remotion 4 + Chrome Headless Shell, FFmpeg/FFprobe 9.0.2, SQLite + Alembic.
@@ -16,22 +16,26 @@ Setiap selesai task/phase, perbarui file ini lalu `git commit` dan `git push` ke
 - [x] CLI prosedural Python `src/microstock_engine/` tetap dipertahankan utuh.
 - [x] Konfigurasi Antigravity IDE lintas platform: `micro_assets.code-workspace`, `.vscode/launch.json` (`F5 → Full-Stack`), dan `.vscode/tasks.json`.
 
-### Phase 0 – Phase 3
+### Phase 0 – Phase 4
 - [x] Phase 0: Environment inspection (read-only).
 - [x] Phase 1: Monorepo structure, 17 SQLite models + Alembic migration, FastAPI `/api/health`, Next.js 16 + Tailwind v4 + `shadcn/ui`.
 - [x] Phase 2: Real SQLite Overview API (`GET /api/dashboard/overview`), SaaS sidebar 11 menu, dark/light theme.
 - [x] Phase 3: Provider-independent AI research adapter, Ideas/Research/Briefs API, dan UI interaktif Idea Research, Idea Library, Creative Briefs.
+- [x] Phase 4: Remotion `AbstractGradient` template, safe render runners, DB-backed worker queue, Template Library & Production Queue UI.
 
-### Phase 4 — Production
-- [x] Proyek Remotion di `engines/remotion/` lengkap dengan template original pertama **Abstract Gradient Motion** (`AbstractGradient.tsx`, seamless loop berbasis harmonik periodik `2*pi*frame/durationInFrames`, tanpa aset pihak ketiga).
-- [x] Safe render runners di `services/production/renderer.py` mendukung **Remotion** (`npx remotion render` dengan parsing progress & log persisten) dan **Python Procedural** (`numpy` + `av` fallback).
-- [x] Persistent DB-backed background worker queue (`services/worker/queue_worker.py`) dengan auto-start non-duplikat, tracking progress, cancel, retry (menciptakan versi baru `v1`, `v2`, ... tanpa menghapus versi lama), dan penyimpanan file di `data/assets/rendered/` + `data/logs/`.
-- [x] REST API (`apps/api/app/routers/production.py`): `/api/templates` (auto-seed default template), `/api/production/jobs` (create, list, cancel, retry, view logs, guard anti-duplikasi job 409).
-- [x] UI interaktif **Template Library** (`/templates`) dan **Production Queue** (`/production`) dengan live auto-polling progress bar, cancel, retry, dan log viewer.
-- [x] Verifikasi: `pytest -v` (12/12 passed), `npm run build` lulus tanpa error, dan smoke test render Remotion nyata menghasilkan MP4 H.264 `yuv420p` valid (`65,981 bytes`).
+### Phase 5 — QC & Metadata
+- [x] Technical QC service (`services/quality_control/qc_runner.py`): verifikasi FFprobe (file existence, readability, duration, resolution, FPS, codec, container format, file size, audio stream) serta generasi video preview rendah-resolusi (`data/assets/preview/`) dan thumbnail JPEG (`data/thumbnails/`) menggunakan FFmpeg.
+- [x] Pemisahan tegas antara **Technical QC** (`passed`/`failed`) dan **Visual QC** (`not_checked`, wajib review manusia).
+- [x] Metadata Studio draft generator (`services/metadata/generator.py`): menyusun draft metadata faktual (title, description, keywords, properti teknis, serta blok marketplace **Adobe Stock** dan **Pond5**), selalu berstatus `draft` sampai direview.
+- [x] Integrasi otomatis di worker (`services/quality_control/pipeline.py` + `services/worker/queue_worker.py`): setiap render sukses otomatis masuk Technical QC -> transisi ke `NEEDS_REVIEW` + draft metadata (atau `FAILED` bila QC gagal).
+- [x] REST API (`apps/api/app/routers/qc_metadata.py`): `GET /api/qc/reports`, `POST /api/qc/versions/{version_id}/run`, `GET/PATCH /api/metadata/versions/{version_id}`, dan `GET /api/media/{kind}/{filename}` (dengan proteksi path traversal).
+- [x] Verifikasi: `pytest -v` (13/13 passed) mencakup render nyata -> FFprobe QC -> FFmpeg preview/thumbnail -> Metadata Studio -> Media streaming.
 
-## Next Steps (Phase 5 — QC & Metadata)
-1. Bangun `services/quality_control/` menggunakan FFprobe & FFmpeg untuk Technical QC (eksistensi, readability, durasi, resolusi, FPS, codec, container, ukuran file, audio stream) serta generasi preview rendah-resolusi (`data/assets/preview/`) & thumbnail (`data/thumbnails/`), dengan pemisahan tegas antara Technical QC dan Visual QC.
-2. Otomatis jalankan Technical QC setelah worker selesai render (transisi `QC -> NEEDS_REVIEW` bila lulus atau `QC -> FAILED` bila gagal) + endpoint manual re-run QC.
-3. Bangun `services/metadata/` dan REST API Metadata Studio (`/api/metadata`) untuk generate & edit draft metadata (title, description, keywords, marketplace-specific metadata Adobe Stock & Pond5), tetap berstatus `draft` sampai direview.
-4. Tambahkan unit & integration tests Phase 5.
+## Next Steps (Phase 6 — Review Center)
+1. Bangun REST API **Review Center** (`/api/reviews/*`) yang menegakkan seluruh aturan State Machine:
+   - Tidak ada approval tanpa Technical QC `passed`.
+   - Approval berlaku untuk `asset_version` spesifik dan menyalin file ter-render ke `data/assets/approved/` tanpa menghapus file sumber/render.
+   - Reject & Request Revision mewajibkan catatan (`notes`).
+   - Menampilkan riwayat lengkap semua versi (`asset_versions`) dan review sebelumnya.
+2. Bangun UI **Review Center** (`/review`) dengan video player preview besar (mendukung mode loop), Creative Brief, laporan Technical QC, editor Metadata Studio langsung di tempat, tombol Approve / Reject / Request Revision, dan panel Version History.
+3. Tambahkan integration tests Phase 6 & verifikasi build.

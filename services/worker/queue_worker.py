@@ -29,6 +29,9 @@ from services.production import (  # noqa: E402
     render_with_python_procedural,
     render_with_remotion,
 )
+from services.quality_control.pipeline import (  # noqa: E402
+    execute_qc_and_metadata_for_version,
+)
 from shared.enums import AssetState, JobStatus, RenderEngine  # noqa: E402
 
 logger = logging.getLogger("microstock.worker")
@@ -162,6 +165,14 @@ def process_next_job(session_factory: sessionmaker = SessionLocal) -> str | None
                 )
             )
             db.commit()
+
+            # Automatically run Technical QC (FFprobe + preview/thumbnail) & draft metadata
+            execute_qc_and_metadata_for_version(
+                db=db,
+                version=version,
+                production_job_id=job.id,
+                actor="worker",
+            )
             return job_id
 
         except RenderCancelledError:
